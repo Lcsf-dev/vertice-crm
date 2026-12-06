@@ -1,0 +1,61 @@
+# Vértice CRM
+
+**Veja o próximo passo.** O Vértice CRM organiza contatos, negociações, propostas e compromissos comerciais.
+
+## 🌐 Versão publicada
+
+A [página inicial](https://vertice-crm.vertice-crm-6603437e.workers.dev/) e a [tela de acesso](https://vertice-crm.vertice-crm-6603437e.workers.dev/acesso) estão publicadas no Cloudflare Workers. As funções comerciais descritas abaixo pertencem à versão local desta entrega.
+
+## 🚀 Executar e abrir a demonstração
+
+Requer Node.js 22.12 ou superior.
+
+```powershell
+npm ci
+npm run desenvolver
+```
+
+Abra [o endereço local na porta 8081](http://127.0.0.1:8081/) e escolha **Explorar demonstração**, na página inicial ou na tela de acesso. Também é possível abrir [a demonstração diretamente](http://127.0.0.1:8081/demonstracao).
+
+A demonstração usa fichas fictícias e guarda os registros no navegador. **Restaurar demonstração** repõe os exemplos e apaga as alterações da demonstração naquele navegador. O modo funciona sem conta, segredo, configuração da autenticação ou migração do D1. Use somente dados fictícios nele. Os exemplos têm endereços de e-mail reservados e os campos de telefone começam vazios.
+
+### Conferir o fluxo principal
+
+1. Em **Contatos**, cadastre **Ana** como interessada.
+2. Abra a ficha de Ana e crie uma negociação chamada **30 camisas**.
+3. No **Funil**, escolha **Orçamento enviado** e salve a etapa.
+4. No cartão da negociação, escolha **Agendar retorno** e salve o compromisso.
+5. Em **Visão geral**, confira o compromisso na agenda comercial.
+6. Volte ao cartão e salve a etapa **Ganha**. Ana passa a **Cliente** na mesma ficha.
+
+## ✅ Funcionalidades desta versão
+
+- **Contatos** com cadastro, busca, filtros, arquivamento, ficha, anotações e histórico. Na área autenticada, números válidos podem abrir o WhatsApp com mensagem opcional. O usuário confirma o envio no próprio WhatsApp.
+- **Funil** com negociações vinculadas aos contatos, valores, próximos passos e mudança de etapa pelo seletor. Negociações podem ser ganhas ou perdidas, com motivo opcional.
+- **Agenda e painel** com retornos, ligações e compromissos, reagendamento, conclusão e indicadores calculados a partir dos registros.
+- **Catálogo e orçamentos** com produtos e serviços ativos ou inativos, propostas vinculadas a negociações, itens, descontos e situação. O orçamento guarda a descrição e o preço usados em cada item.
+- **Relatórios** com período por data de encerramento, valor ganho, conversão e motivos de perda. A conversão é ganhas ÷ (ganhas + perdidas). A venda é a negociação ganha.
+- **Configurações** com organização das etapas abertas do funil e descrição dos papéis Administrador e Comercial. O servidor verifica sessão, segundo fator administrativo e autorização para editar etapas.
+
+A prévia da página inicial continua ilustrativa. Cadastro autônomo de contas, acesso pelo Google, transcrição, sincronização com o WhatsApp, pagamentos e emissão fiscal estão fora desta entrega.
+
+## 🗄️ Área autenticada e banco
+
+A aplicação usa React 19, TypeScript, TanStack Start e Router, Vite 7, Tailwind CSS 4, Radix UI, Lucide, Better Auth, Cloudflare Workers e D1.
+
+Para testar a área autenticada localmente, copie `.dev.vars.exemplo` para `.dev.vars`, preencha `BETTER_AUTH_SECRET` com um segredo próprio de pelo menos 32 caracteres, confirme `ENDERECO_PUBLICO` e rode `npm run banco:migrar-local`. A pasta `banco/migracoes` contém a sequência de migrações. A base autenticada usa um banco de equipe. Contas previamente provisionadas com o papel legado `membro` usam as permissões de Comercial.
+
+O cadastro de contas é restrito. O responsável pelo banco pode preparar uma primeira conta administrativa com `ferramentas/preparar-conta.ts` no Node.js 24, fornecendo o nome e o e-mail como argumentos e a senha pela entrada padrão. O SQL contém o resumo criptográfico da senha. Guarde-o temporariamente fora do projeto e aplique-o somente ao banco escolhido. No primeiro acesso, o painel orienta a configuração do aplicativo autenticador.
+
+A implantação da versão comercial e as migrações remotas dependem de autorização. Em produção, `ENDERECO_PUBLICO` aponta para a origem HTTPS do Worker e `BETTER_AUTH_SECRET` fica nos segredos do Worker.
+
+## 🔎 Verificações
+
+```powershell
+npm run verificar-tipos
+npm run analisar-codigo
+npm run conferir-formatacao
+npm run compilar
+```
+
+As telas ficam em `codigo/paginas` e `codigo/comercial/telas`, a navegação em `codigo/rotas` e as consultas ao D1 em `codigo/servidor`. A árvore de rotas é gerada pelo TanStack Router.
