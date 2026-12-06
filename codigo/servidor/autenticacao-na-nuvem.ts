@@ -15,3 +15,7 @@ export function obterAutenticacao() {
   if (!banco || !endereco || !segredo || segredo.length < 32) return null;
   return configurarAutenticacao({ banco, endereco, segredo });
 }
+
+export function obterBancoVertice() {
+  return (ambienteCloudflare as AmbienteVertice).BANCO_VERTICE;
+}
