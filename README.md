@@ -4,7 +4,7 @@
 
 ## 🌐 Versão publicada
 
-A [página inicial](https://vertice-crm.vertice-crm-6603437e.workers.dev/) e a [tela de acesso](https://vertice-crm.vertice-crm-6603437e.workers.dev/acesso) estão publicadas no Cloudflare Workers. As funções comerciais descritas abaixo pertencem à versão local desta entrega.
+O [Vértice CRM](https://vertice-crm.gestaopro.workers.dev/) está publicado no Cloudflare Workers. Para testar o fluxo comercial sem conta, abra a [demonstração](https://vertice-crm.gestaopro.workers.dev/demonstracao). Para entrar com uma conta, use a [tela de acesso](https://vertice-crm.gestaopro.workers.dev/acesso).
 
 ## 🚀 Executar e abrir a demonstração
 
