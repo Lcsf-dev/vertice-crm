@@ -49,7 +49,7 @@ const tabelas = {
 const colecoes = Object.keys(tabelas) as (keyof DadosComerciais)[];
 
 export async function carregarDadosComerciais(banco: D1Database) {
-  const [controle, ...consultas] = await banco.batch([
+  const [controle, ...consultas] = await banco.batch<Record<string, unknown>>([
     banco.prepare('SELECT revisao FROM controle_comercial WHERE id = 1'),
     ...colecoes.map((colecao) => banco.prepare('SELECT * FROM ' + tabelas[colecao].nome)),
   ]);
@@ -104,7 +104,7 @@ export async function gravarDadosComerciais(
     )
     .bind(revisao);
   try {
-    await banco.batch([atualizarRevisao, ...comandos]);
+    await banco.batch<Record<string, unknown>>([atualizarRevisao, ...comandos]);
   } catch (erro) {
     if (erro instanceof Error && erro.message.includes('revisao_comercial_valida')) {
       throw new ErroComercial(

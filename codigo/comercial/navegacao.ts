@@ -1,0 +1,16 @@
+export const secoesComerciais = ['painel', 'contatos', 'funil', 'agenda'] as const;
+export type SecaoComercial = (typeof secoesComerciais)[number];
+export type EnderecoComercial = '/painel' | '/demonstracao';
+
+export interface AtalhoComercial {
+  acao: 'contato' | 'negociacao' | 'tarefa';
+  contatoId?: string;
+  negociacaoId?: string;
+}
+
+export type AbrirSecao = (secao: SecaoComercial, atalho?: AtalhoComercial) => void;
+
+export function validarNavegacao(consulta: Record<string, unknown>) {
+  const secao = secoesComerciais.find((item) => item === consulta.secao);
+  return { secao: secao ?? 'painel' };
+}

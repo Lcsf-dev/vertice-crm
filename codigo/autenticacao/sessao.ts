@@ -13,6 +13,8 @@ export const consultarSessao = createServerFn({ method: 'GET' }).handler(async (
     disponivel: true,
     usuario: {
       nome: sessao.user.name,
+      papel:
+        sessao.user.papel === 'administrador' ? ('administrador' as const) : ('comercial' as const),
       configurarSegundoFator:
         sessao.user.papel === 'administrador' && !sessao.user.twoFactorEnabled,
     },

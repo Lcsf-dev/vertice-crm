@@ -33,11 +33,11 @@ export function PaginaAcesso({ autenticacaoDisponivel }: { autenticacaoDisponive
             </>
           ) : (
             <p className="acesso__aviso">
-              O acesso está temporariamente indisponível. Confira a prévia do produto.
+              O acesso está temporariamente indisponível. Explore a demonstração enquanto isso.
             </p>
           )}
-          <Ligacao className="acesso__demonstracao" to="/" hash="demonstracao">
-            Ver prévia do produto
+          <Ligacao className="acesso__demonstracao" to="/demonstracao">
+            Explorar demonstração
           </Ligacao>
         </section>
       </main>

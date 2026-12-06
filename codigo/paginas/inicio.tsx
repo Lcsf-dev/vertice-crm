@@ -1,8 +1,8 @@
 import { Link as Ligacao } from '@tanstack/react-router';
 import {
   ArrowRight as SetaParaDireita,
-  CalendarCheck as CalendarioComConfirmacao,
   ChevronDown as SetaParaBaixo,
+  CalendarCheck as CalendarioComConfirmacao,
   GitBranch as Ramificacao,
   UsersRound as GrupoDePessoas,
 } from 'lucide-react';
@@ -63,6 +63,9 @@ export function PaginaInicial() {
                   <Ligacao to="/acesso">
                     Acessar o Vértice <SetaParaDireita size={18} aria-hidden="true" />
                   </Ligacao>
+                </Botao>
+                <Botao comoFilho variante="contorno">
+                  <Ligacao to="/demonstracao">Explorar demonstração</Ligacao>
                 </Botao>
                 <a className="ligacao-discreta" href="#recursos">
                   Conhecer recursos <SetaParaBaixo size={16} aria-hidden="true" />

@@ -7,10 +7,14 @@ import { useState as usarEstado } from 'react';
 import { clienteDeAutenticacao } from '../autenticacao/cliente';
 import { ConfigurarSegundoFator } from '../autenticacao/configurar-segundo-fator';
 import { consultarSessao } from '../autenticacao/sessao';
+import { conexaoAutenticada } from '../comercial/conexao-autenticada';
+import { EspacoComercial } from '../comercial/espaco-comercial';
+import { validarNavegacao } from '../comercial/navegacao';
 import { Botao } from '../componentes/botao';
 import { Marca } from '../componentes/marca';
 
 export const Route = createFileRoute('/painel')({
+  validateSearch: validarNavegacao,
   beforeLoad: async () => {
     const { usuario } = await consultarSessao();
     if (!usuario) throw redirecionar({ to: '/acesso' });
@@ -22,25 +26,42 @@ export const Route = createFileRoute('/painel')({
 
 function Painel() {
   const { usuario } = Route.useRouteContext();
+  const { secao } = Route.useSearch();
   const navegar = usarNavegacao();
   const [enviando, definirEnviando] = usarEstado(false);
   const [mensagem, definirMensagem] = usarEstado('');
 
   async function sair() {
+    if (enviando) return false;
     definirEnviando(true);
     definirMensagem('');
     try {
       const resposta = await clienteDeAutenticacao.signOut();
       if (resposta.error) {
         definirMensagem('Não foi possível encerrar a sessão.');
-        return;
+        return false;
       }
       await navegar({ to: '/acesso', replace: true });
+      return true;
     } catch {
       definirMensagem('Não foi possível encerrar a sessão.');
+      return false;
     } finally {
       definirEnviando(false);
     }
+  }
+
+  if (!usuario.configurarSegundoFator) {
+    return (
+      <EspacoComercial
+        conexao={conexaoAutenticada}
+        endereco="/painel"
+        secao={secao}
+        nome={usuario.nome}
+        papel={usuario.papel}
+        sair={sair}
+      />
+    );
   }
 
   return (
@@ -48,7 +69,7 @@ function Painel() {
       <div className="fundo-escuro">
         <header className="largura flex min-h-20 items-center justify-between gap-4">
           <Marca />
-          <Botao type="button" variante="contorno" onClick={sair} disabled={enviando}>
+          <Botao type="button" variante="contorno" onClick={() => void sair()} disabled={enviando}>
             {enviando ? 'Saindo…' : 'Sair'}
           </Botao>
         </header>
@@ -61,11 +82,7 @@ function Painel() {
               {mensagem}
             </p>
           )}
-          {usuario.configurarSegundoFator ? (
-            <ConfigurarSegundoFator />
-          ) : (
-            <p>Você entrou no Vértice CRM.</p>
-          )}
+          <ConfigurarSegundoFator />
         </div>
       </main>
     </>
