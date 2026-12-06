@@ -1,0 +1,54 @@
+name: Validar o Vértice CRM
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validacao:
+    name: Compilação e páginas públicas
+    runs-on: ubuntu-latest
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+
+    steps:
+      - name: Obter os arquivos
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Preparar o Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar código e formatação
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run format:check
+
+      - name: Compilar para Cloudflare Workers
+        run: npm run build
+
+      - name: Conferir a página inicial e o acesso
+        shell: bash
+        run: |
+          npm run preview > "$RUNNER_TEMP/vertice-previa.log" 2>&1 &
+          processo=$!
+          trap 'kill "$processo" 2>/dev/null || true' EXIT
+          if ! curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:8081/ -o "$RUNNER_TEMP/vertice-inicio.html"; then
+            cat "$RUNNER_TEMP/vertice-previa.log"
+            exit 1
+          fi
+          curl --fail --silent --show-error http://127.0.0.1:8081/acesso -o "$RUNNER_TEMP/vertice-acesso.html"
+          grep -q 'Veja o' "$RUNNER_TEMP/vertice-inicio.html"
+          grep -q 'Acesse sua conta' "$RUNNER_TEMP/vertice-acesso.html"
