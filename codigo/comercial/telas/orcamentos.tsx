@@ -44,7 +44,7 @@ export function Orcamentos({
   abrir: AbrirSecao;
   atalho?: AtalhoComercial;
 }) {
-  const [edicao, definirEdicao] = usarEstado<'novo' | Orcamento>(
+  const [edicao, definirEdicao] = usarEstado<'novo' | Orcamento | undefined>(
     atalho?.acao === 'orcamento' ? 'novo' : undefined,
   );
   const [filtro, definirFiltro] = usarEstado('todos');

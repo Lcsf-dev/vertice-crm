@@ -1,4 +1,5 @@
 import { z as esquema } from 'zod';
+import { aplicarConfiguracao, operacoesDeConfiguracao } from './configuracoes';
 import type { Contato, DadosComerciais, Etapa, PapelComercial } from './modelo';
 import { tiposDeContato, tiposDeTarefa } from './modelo';
 import { aplicarOperacaoDeOrcamento, operacoesDeOrcamento } from './orcamentos';
@@ -23,6 +24,7 @@ const email = esquema.union([
 
 export const operacaoComercial = esquema.discriminatedUnion('acao', [
   ...operacoesDeOrcamento,
+  ...operacoesDeConfiguracao,
   esquema.object({
     acao: esquema.literal('salvar_contato'),
     id: identificador.optional(),
@@ -109,9 +111,12 @@ export function aplicarOperacao(
   operacao: OperacaoComercial,
   contexto: ContextoDeOperacao,
 ): DadosComerciais {
-  const { agora, autor } = contexto;
+  const { agora, autor, papel } = contexto;
 
   switch (operacao.acao) {
+    case 'salvar_etapa':
+    case 'reordenar_etapa':
+      return aplicarConfiguracao(dados, operacao, papel);
     case 'salvar_produto':
     case 'salvar_orcamento':
     case 'mudar_situacao_do_orcamento':
@@ -163,12 +168,12 @@ export function aplicarOperacao(
       const primeiraEtapa = etapasOrdenadas(dados.etapas).find(
         (etapa) => etapa.situacao === 'aberta',
       );
-      if (!existente && !primeiraEtapa)
-        throw new ErroComercial('Cadastre uma etapa aberta no funil.');
+      const etapaId = existente?.etapa_id ?? primeiraEtapa?.id;
+      if (!etapaId) throw new ErroComercial('Cadastre uma etapa aberta no funil.');
       const negociacao = {
         id: existente?.id ?? crypto.randomUUID(),
         contato_id: contato.id,
-        etapa_id: existente?.etapa_id ?? primeiraEtapa!.id,
+        etapa_id: etapaId,
         titulo: operacao.titulo,
         valor_centavos: operacao.valor_centavos,
         proximo_passo: operacao.proximo_passo,

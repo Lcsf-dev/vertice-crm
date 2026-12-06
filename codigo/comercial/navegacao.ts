@@ -5,6 +5,8 @@ export const secoesComerciais = [
   'agenda',
   'catalogo',
   'orcamentos',
+  'relatorios',
+  'configuracoes',
 ] as const;
 export type SecaoComercial = (typeof secoesComerciais)[number];
 export type EnderecoComercial = '/painel' | '/demonstracao';

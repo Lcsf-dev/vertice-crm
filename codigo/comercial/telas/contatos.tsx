@@ -1,5 +1,5 @@
 import { Plus as Adicionar, Search as Procurar, UserRound as Pessoa } from 'lucide-react';
-import { useState as usarEstado } from 'react';
+import { useEffect as usarEfeito, useRef as usarReferencia, useState as usarEstado } from 'react';
 import { Botao } from '../../componentes/botao';
 import {
   formatarData,
@@ -249,6 +249,10 @@ function FichaContato({
   fechar: () => void;
 }) {
   const [mensagem, definirMensagem] = usarEstado('');
+  const tituloFicha = usarReferencia<HTMLHeadingElement>(null);
+  usarEfeito(() => {
+    tituloFicha.current?.focus();
+  }, []);
   const negociacoes = dados.negociacoes.filter(
     (negociacao) => negociacao.contato_id === contato.id,
   );
@@ -300,7 +304,9 @@ function FichaContato({
     <article className="crm-caixa crm-ficha" aria-label={'Ficha de ' + contato.nome}>
       <div className="crm-caixa-cabecalho">
         <div>
-          <h2>{contato.nome}</h2>
+          <h2 ref={tituloFicha} tabIndex={-1}>
+            {contato.nome}
+          </h2>
           <p>{contato.empresa || (contato.tipo === 'cliente' ? 'Cliente' : 'Interessado')}</p>
         </div>
         <button type="button" className="crm-ligacao" onClick={fechar}>

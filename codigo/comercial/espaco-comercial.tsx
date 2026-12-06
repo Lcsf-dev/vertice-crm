@@ -1,6 +1,8 @@
 import { Link as Ligacao, useNavigate as usarNavegacao } from '@tanstack/react-router';
 import {
   CalendarDays as Calendario,
+  ChartNoAxesColumnIncreasing as Grafico,
+  Settings as Engrenagem,
   FileText as Proposta,
   Package as Caixa,
   Kanban as Quadro,
@@ -19,6 +21,8 @@ import type { AbrirSecao, AtalhoComercial, EnderecoComercial, SecaoComercial } f
 import type { OperacaoComercial } from './operacoes';
 import { Agenda } from './telas/agenda';
 import { Catalogo } from './telas/catalogo';
+import { Configuracoes } from './telas/configuracoes';
+import { Relatorios } from './telas/relatorios';
 import { Orcamentos } from './telas/orcamentos';
 import { Contatos } from './telas/contatos';
 import { EstadoVazio } from './telas/controles';
@@ -33,6 +37,8 @@ const menu = [
   { secao: 'agenda', rotulo: 'Agenda', Icone: Calendario },
   { secao: 'catalogo', rotulo: 'Catálogo', Icone: Caixa },
   { secao: 'orcamentos', rotulo: 'Orçamentos', Icone: Proposta },
+  { secao: 'relatorios', rotulo: 'Relatórios', Icone: Grafico },
+  { secao: 'configuracoes', rotulo: 'Configurações', Icone: Engrenagem },
 ] as const;
 
 interface PropriedadesEspaco {
@@ -103,7 +109,7 @@ export function EspacoComercial({
         return false;
       }
       definirDados(resultado.dados);
-      definirAviso(mensagem);
+      definirAviso(resultado.observacao ?? mensagem);
       return true;
     } catch {
       definirErro('Não foi possível concluir a operação. Tente novamente.');
@@ -271,6 +277,10 @@ export function EspacoComercial({
               abrir={abrir}
               atalho={atalho}
             />
+          )}
+          {dados && secao === 'relatorios' && <Relatorios dados={dados} />}
+          {dados && secao === 'configuracoes' && (
+            <Configuracoes dados={dados} papel={papel} enviar={enviar} ocupado={ocupado} />
           )}
           <span className="crm-papel">
             {papel === 'administrador' ? 'Administrador' : 'Comercial'}

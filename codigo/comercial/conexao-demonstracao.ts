@@ -112,6 +112,7 @@ function dadosIlustrativos(): DadosComerciais {
 }
 
 function recuperarDados(): DadosComerciais {
+  if (dadosTemporarios) return dadosTemporarios;
   try {
     const salvo = localStorage.getItem(chave);
     if (salvo) {
@@ -132,17 +133,23 @@ function recuperarDados(): DadosComerciais {
   } catch {
     // Se o armazenamento estiver indisponível, a demonstração continua na memória desta aba.
   }
-  return dadosTemporarios ?? dadosIlustrativos();
+  return dadosIlustrativos();
 }
 
 function guardarDados(dados: DadosComerciais): ResultadoComercial {
-  dadosTemporarios = dados;
   try {
     localStorage.setItem(chave, JSON.stringify(dados));
+    dadosTemporarios = undefined;
+    return { sucesso: true, dados };
   } catch {
-    // A navegação da demonstração permanece disponível sem persistência no navegador.
+    dadosTemporarios = dados;
+    return {
+      sucesso: true,
+      dados,
+      observacao:
+        'O navegador bloqueou o armazenamento. As alterações duram até recarregar a página.',
+    };
   }
-  return { sucesso: true, dados };
 }
 
 export const conexaoDemonstracao: ConexaoComercial = {
