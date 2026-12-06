@@ -1,0 +1,3 @@
+# Gere um segredo com pelo menos 32 caracteres antes de iniciar a aplicação.
+BETTER_AUTH_SECRET=
+ENDERECO_PUBLICO=http://127.0.0.1:8081

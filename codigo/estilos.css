@@ -90,7 +90,7 @@ button {
 }
 
 .cabecalho nav a:hover,
-.link-discreto:hover {
+.ligacao-discreta:hover {
   color: var(--laranja);
 }
 
@@ -220,7 +220,7 @@ button {
   margin-top: 31px;
 }
 
-.link-discreto {
+.ligacao-discreta {
   display: inline-flex;
   align-items: center;
   gap: 6px;

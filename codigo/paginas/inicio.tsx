@@ -1,5 +1,11 @@
-import { Link } from '@tanstack/react-router';
-import { ArrowRight, CalendarCheck, ChevronDown, GitBranch, UsersRound } from 'lucide-react';
+import { Link as Ligacao } from '@tanstack/react-router';
+import {
+  ArrowRight as SetaParaDireita,
+  CalendarCheck as CalendarioComConfirmacao,
+  ChevronDown as SetaParaBaixo,
+  GitBranch as Ramificacao,
+  UsersRound as GrupoDePessoas,
+} from 'lucide-react';
 import { Botao } from '../componentes/botao';
 import { Marca } from '../componentes/marca';
 import { PreviaPainel } from '../componentes/previa-painel';
@@ -8,17 +14,17 @@ const recursos = [
   {
     titulo: 'Contatos e prospecção',
     descricao: 'Registre conversas, acompanhe retornos e saiba com quem falar hoje.',
-    Icone: UsersRound,
+    Icone: GrupoDePessoas,
   },
   {
     titulo: 'Funil de vendas',
     descricao: 'Veja em que etapa cada proposta está e quais negociações precisam de atenção.',
-    Icone: GitBranch,
+    Icone: Ramificacao,
   },
   {
     titulo: 'Tarefas e agenda',
     descricao: 'Planeje suas atividades e organize os próximos compromissos da equipe.',
-    Icone: CalendarCheck,
+    Icone: CalendarioComConfirmacao,
   },
 ];
 
@@ -33,9 +39,9 @@ export function PaginaInicial() {
             <a href="#demonstracao">Visão do produto</a>
           </nav>
           <Botao comoFilho variante="contorno">
-            <Link to="/acesso">
-              Acessar <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            <Ligacao to="/acesso">
+              Acessar <SetaParaDireita size={15} aria-hidden="true" />
+            </Ligacao>
           </Botao>
         </header>
       </div>
@@ -54,12 +60,12 @@ export function PaginaInicial() {
               </p>
               <div className="apresentacao__acoes">
                 <Botao comoFilho>
-                  <Link to="/acesso">
-                    Acessar o Vértice <ArrowRight size={18} aria-hidden="true" />
-                  </Link>
+                  <Ligacao to="/acesso">
+                    Acessar o Vértice <SetaParaDireita size={18} aria-hidden="true" />
+                  </Ligacao>
                 </Botao>
-                <a className="link-discreto" href="#recursos">
-                  Conhecer recursos <ChevronDown size={16} aria-hidden="true" />
+                <a className="ligacao-discreta" href="#recursos">
+                  Conhecer recursos <SetaParaBaixo size={16} aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -90,7 +96,7 @@ export function PaginaInicial() {
 
       <footer className="rodape largura">
         <Marca />
-        <Link to="/acesso">Acessar o Vértice</Link>
+        <Ligacao to="/acesso">Acessar o Vértice</Ligacao>
       </footer>
     </>
   );

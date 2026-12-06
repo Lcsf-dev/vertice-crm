@@ -1,10 +1,12 @@
-import { createRouter } from '@tanstack/react-router';
+import { createRouter as criarRoteador } from '@tanstack/react-router';
 import { routeTree as arvoreDeRotas } from '../.tanstack/arvore-de-rotas.gerada';
 
-export function getRouter() {
-  return createRouter({
+function obterRoteador() {
+  return criarRoteador({
     routeTree: arvoreDeRotas,
     defaultPreload: 'intent',
     scrollRestoration: true,
   });
 }
+
+export { obterRoteador as getRouter };

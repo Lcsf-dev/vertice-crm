@@ -1,16 +1,16 @@
 import {
-  ArrowUpRight,
-  CalendarDays,
-  ChartNoAxesColumnIncreasing,
-  Kanban,
-  Users,
+  ArrowUpRight as SetaDiagonal,
+  CalendarDays as Calendario,
+  ChartNoAxesColumnIncreasing as GraficoDeColunas,
+  Kanban as QuadroKanban,
+  Users as Pessoas,
 } from 'lucide-react';
 
 const navegacao = [
-  { nome: 'Visão geral', Icone: ChartNoAxesColumnIncreasing },
-  { nome: 'Contatos', Icone: Users },
-  { nome: 'Funil', Icone: Kanban },
-  { nome: 'Agenda', Icone: CalendarDays },
+  { nome: 'Visão geral', Icone: GraficoDeColunas },
+  { nome: 'Contatos', Icone: Pessoas },
+  { nome: 'Funil', Icone: QuadroKanban },
+  { nome: 'Agenda', Icone: Calendario },
 ];
 
 const indicadores = [
@@ -57,7 +57,7 @@ export function PreviaPainel() {
                 <h2>Visão geral</h2>
               </div>
               <span className="previa__periodo">
-                <CalendarDays size={11} aria-hidden="true" /> Últimos 30 dias
+                <Calendario size={11} aria-hidden="true" /> Últimos 30 dias
               </span>
             </div>
             <dl className="previa__indicadores">
@@ -65,7 +65,7 @@ export function PreviaPainel() {
                 <div key={nome}>
                   <dt>{nome}</dt>
                   <dd>{valor}</dd>
-                  <ArrowUpRight
+                  <SetaDiagonal
                     size={13}
                     className={`previa__tendencia previa__tendencia--${cor}`}
                     aria-hidden="true"

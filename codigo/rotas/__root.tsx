@@ -1,5 +1,11 @@
-import { createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import {
+  createRootRoute,
+  HeadContent as ConteudoCabecalho,
+  Link as Ligacao,
+  Outlet as ConteudoDaRota,
+  Scripts as ScriptsDaPagina,
+} from '@tanstack/react-router';
+import type { ReactNode as ConteudoReact } from 'react';
 import enderecoEstilos from '../estilos.css?url';
 import enderecoMarca from '../../imagens/vertice-marca.svg?url';
 
@@ -19,23 +25,23 @@ export const Route = createRootRoute({
       { rel: 'icon', type: 'image/svg+xml', href: enderecoMarca },
     ],
   }),
-  component: Outlet,
+  component: ConteudoDaRota,
   shellComponent: Documento,
   notFoundComponent: PaginaNaoEncontrada,
 });
 
-function Documento({ children: conteudo }: { children: ReactNode }) {
+function Documento({ children: conteudo }: { children: ConteudoReact }) {
   return (
     <html lang="pt-BR">
       <head>
-        <HeadContent />
+        <ConteudoCabecalho />
       </head>
       <body>
         <a href="#conteudo" className="atalho">
           Ir para o conteúdo
         </a>
         {conteudo}
-        <Scripts />
+        <ScriptsDaPagina />
       </body>
     </html>
   );
@@ -45,9 +51,9 @@ function PaginaNaoEncontrada() {
   return (
     <main id="conteudo" className="pagina-ausente">
       <h1>Página não encontrada</h1>
-      <Link to="/" className="botao botao--laranja">
+      <Ligacao to="/" className="botao botao--laranja">
         Voltar ao início
-      </Link>
+      </Ligacao>
     </main>
   );
 }

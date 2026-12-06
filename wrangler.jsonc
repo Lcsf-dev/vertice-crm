@@ -3,4 +3,13 @@
   "name": "vertice-crm",
   "main": "@tanstack/react-start/server-entry",
   "compatibility_date": "2026-12-06",
+  "d1_databases": [
+    {
+      "binding": "BANCO_VERTICE",
+      "database_name": "vertice-crm",
+      "database_id": "90c3d9b4-f871-4859-a354-58b9220b53a0",
+      "migrations_dir": "banco/migracoes",
+      "migrations_table": "migracoes_aplicadas",
+    },
+  ],
 }
