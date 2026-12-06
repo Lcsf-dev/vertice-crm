@@ -14,6 +14,23 @@ function dadosIlustrativos(): DadosComerciais {
 
   return {
     etapas: etapasIniciais.map((etapa) => ({ ...etapa })),
+    produtos: [
+      {
+        id: 'exemplo-camisa',
+        nome: 'Camisa personalizada',
+        tipo: 'produto',
+        preco_centavos: 3500,
+        situacao: 'ativo',
+      },
+      {
+        id: 'exemplo-arte',
+        nome: 'Ajuste de arte',
+        tipo: 'servico',
+        preco_centavos: 9000,
+        situacao: 'ativo',
+      },
+    ],
+    orcamentos: [],
     contatos: [
       {
         id: 'exemplo-caio',
@@ -105,7 +122,11 @@ function recuperarDados(): DadosComerciais {
           Array.isArray,
         )
       ) {
-        return dados;
+        return {
+          ...dados,
+          produtos: Array.isArray(dados.produtos) ? dados.produtos : dadosIlustrativos().produtos,
+          orcamentos: Array.isArray(dados.orcamentos) ? dados.orcamentos : [],
+        };
       }
     }
   } catch {

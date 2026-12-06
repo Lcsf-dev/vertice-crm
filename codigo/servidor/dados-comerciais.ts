@@ -2,6 +2,10 @@ import type { DadosComerciais } from '../comercial/modelo';
 import { ErroComercial } from '../comercial/operacoes';
 
 const tabelas = {
+  produtos: {
+    nome: 'produtos_e_servicos',
+    colunas: ['id', 'nome', 'tipo', 'preco_centavos', 'situacao'],
+  },
   etapas: { nome: 'etapas_do_funil', colunas: ['id', 'nome', 'ordem', 'situacao'] },
   contatos: {
     nome: 'contatos',
@@ -44,6 +48,18 @@ const tabelas = {
       'concluida_em',
     ],
   },
+  orcamentos: {
+    nome: 'orcamentos',
+    colunas: [
+      'id',
+      'negociacao_id',
+      'situacao',
+      'itens',
+      'desconto_centavos',
+      'total_centavos',
+      'criado_em',
+    ],
+  },
 } satisfies Record<keyof DadosComerciais, { nome: string; colunas: string[] }>;
 
 const colecoes = Object.keys(tabelas) as (keyof DadosComerciais)[];
@@ -60,6 +76,10 @@ export async function carregarDadosComerciais(banco: D1Database) {
   const dados = Object.fromEntries(
     colecoes.map((colecao, indice) => [colecao, consultas[indice].results]),
   ) as unknown as DadosComerciais;
+  dados.orcamentos = dados.orcamentos.map((orcamento) => ({
+    ...orcamento,
+    itens: JSON.parse(String(orcamento.itens)),
+  }));
   return { dados, revisao };
 }
 
@@ -92,7 +112,15 @@ export async function gravarDadosComerciais(
     for (const registro of atualizados[colecao]) {
       if (antes.get(registro.id) === registro) continue;
       const campos = registro as unknown as Record<string, unknown>;
-      comandos.push(banco.prepare(sql).bind(...colunas.map((coluna) => campos[coluna])));
+      comandos.push(
+        banco
+          .prepare(sql)
+          .bind(
+            ...colunas.map((coluna) =>
+              Array.isArray(campos[coluna]) ? JSON.stringify(campos[coluna]) : campos[coluna],
+            ),
+          ),
+      );
     }
   }
   if (comandos.length === 0) return;

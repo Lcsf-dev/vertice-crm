@@ -1,16 +1,20 @@
 import { z as esquema } from 'zod';
 import type { Contato, DadosComerciais, Etapa, PapelComercial } from './modelo';
 import { tiposDeContato, tiposDeTarefa } from './modelo';
+import { aplicarOperacaoDeOrcamento, operacoesDeOrcamento } from './orcamentos';
 
-export const identificador = esquema
-  .string()
-  .min(1)
-  .max(64)
-  .regex(/^[\w-]+$/);
-export const textoObrigatorio = (limite: number) =>
-  esquema.string().trim().min(1, 'Preencha os campos obrigatórios.').max(limite);
-export const textoOpcional = (limite: number) => esquema.string().trim().max(limite);
-export const valorEmCentavos = esquema.number().int().min(0).max(999_999_999);
+import {
+  ErroComercial,
+  identificador,
+  localizarRegistro,
+  substituirRegistro,
+  textoObrigatorio,
+  textoOpcional,
+  valorEmCentavos,
+} from './regras';
+
+export { ErroComercial } from './regras';
+
 const instante = esquema.iso.datetime();
 const email = esquema.union([
   esquema.literal(''),
@@ -18,6 +22,7 @@ const email = esquema.union([
 ]);
 
 export const operacaoComercial = esquema.discriminatedUnion('acao', [
+  ...operacoesDeOrcamento,
   esquema.object({
     acao: esquema.literal('salvar_contato'),
     id: identificador.optional(),
@@ -79,8 +84,6 @@ interface ContextoDeOperacao {
   papel: PapelComercial;
 }
 
-export class ErroComercial extends Error {}
-
 export function interpretarOperacao(valor: unknown): OperacaoComercial {
   const resultado = operacaoComercial.safeParse(valor);
   if (!resultado.success) {
@@ -89,23 +92,6 @@ export function interpretarOperacao(valor: unknown): OperacaoComercial {
     throw new ErroComercial('Confira os campos e os limites do formulário.');
   }
   return resultado.data;
-}
-
-export function localizarRegistro<Tipo extends { id: string }>(
-  lista: readonly Tipo[],
-  id: string,
-  mensagem: string,
-) {
-  const registro = lista.find((item) => item.id === id);
-  if (!registro) throw new ErroComercial(mensagem);
-  return registro;
-}
-
-export function substituirRegistro<Tipo extends { id: string }>(lista: Tipo[], registro: Tipo) {
-  const indice = lista.findIndex((item) => item.id === registro.id);
-  return indice === -1
-    ? [...lista, registro]
-    : lista.map((item, posicao) => (posicao === indice ? registro : item));
 }
 
 function contatoAtivo(dados: DadosComerciais, id: string) {
@@ -126,6 +112,11 @@ export function aplicarOperacao(
   const { agora, autor } = contexto;
 
   switch (operacao.acao) {
+    case 'salvar_produto':
+    case 'salvar_orcamento':
+    case 'mudar_situacao_do_orcamento':
+      return aplicarOperacaoDeOrcamento(dados, operacao, agora);
+
     case 'salvar_contato': {
       const existente = operacao.id
         ? localizarRegistro(dados.contatos, operacao.id, 'Contato não encontrado.')

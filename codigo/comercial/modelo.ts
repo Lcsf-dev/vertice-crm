@@ -52,7 +52,38 @@ export interface Tarefa {
   concluida_em: string | null;
 }
 
+export const tiposDeProduto = ['produto', 'servico'] as const;
+export const situacoesDeOrcamento = ['rascunho', 'enviado', 'aceito', 'recusado'] as const;
+
+export interface Produto {
+  id: string;
+  nome: string;
+  tipo: (typeof tiposDeProduto)[number];
+  preco_centavos: number;
+  situacao: 'ativo' | 'inativo';
+}
+
+export interface ItemDeOrcamento {
+  id: string;
+  produto_id: string;
+  descricao: string;
+  quantidade: number;
+  preco_centavos: number;
+}
+
+export interface Orcamento {
+  id: string;
+  negociacao_id: string;
+  situacao: (typeof situacoesDeOrcamento)[number];
+  itens: ItemDeOrcamento[];
+  desconto_centavos: number;
+  total_centavos: number;
+  criado_em: string;
+}
+
 export interface DadosComerciais {
+  produtos: Produto[];
+  orcamentos: Orcamento[];
   etapas: Etapa[];
   contatos: Contato[];
   anotacoes: Anotacao[];

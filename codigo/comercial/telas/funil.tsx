@@ -274,6 +274,13 @@ function CartaoNegociacao({
         </button>
       </form>
       <div className="crm-acoes">
+        <button
+          type="button"
+          className="crm-ligacao"
+          onClick={() => abrir('orcamentos', { acao: 'orcamento', negociacaoId: negociacao.id })}
+        >
+          Novo orçamento
+        </button>
         <button type="button" className="crm-ligacao" onClick={editar}>
           Editar
         </button>

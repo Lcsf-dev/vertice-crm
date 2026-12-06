@@ -1,9 +1,16 @@
-export const secoesComerciais = ['painel', 'contatos', 'funil', 'agenda'] as const;
+export const secoesComerciais = [
+  'painel',
+  'contatos',
+  'funil',
+  'agenda',
+  'catalogo',
+  'orcamentos',
+] as const;
 export type SecaoComercial = (typeof secoesComerciais)[number];
 export type EnderecoComercial = '/painel' | '/demonstracao';
 
 export interface AtalhoComercial {
-  acao: 'contato' | 'negociacao' | 'tarefa';
+  acao: 'contato' | 'negociacao' | 'tarefa' | 'orcamento';
   contatoId?: string;
   negociacaoId?: string;
 }

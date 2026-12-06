@@ -1,6 +1,8 @@
 import { Link as Ligacao, useNavigate as usarNavegacao } from '@tanstack/react-router';
 import {
   CalendarDays as Calendario,
+  FileText as Proposta,
+  Package as Caixa,
   Kanban as Quadro,
   LayoutDashboard as VisaoGeral,
   LogOut as Sair,
@@ -16,6 +18,8 @@ import type { DadosComerciais, PapelComercial } from './modelo';
 import type { AbrirSecao, AtalhoComercial, EnderecoComercial, SecaoComercial } from './navegacao';
 import type { OperacaoComercial } from './operacoes';
 import { Agenda } from './telas/agenda';
+import { Catalogo } from './telas/catalogo';
+import { Orcamentos } from './telas/orcamentos';
 import { Contatos } from './telas/contatos';
 import { EstadoVazio } from './telas/controles';
 import { Funil } from './telas/funil';
@@ -27,6 +31,8 @@ const menu = [
   { secao: 'contatos', rotulo: 'Contatos', Icone: Pessoas },
   { secao: 'funil', rotulo: 'Funil', Icone: Quadro },
   { secao: 'agenda', rotulo: 'Agenda', Icone: Calendario },
+  { secao: 'catalogo', rotulo: 'Catálogo', Icone: Caixa },
+  { secao: 'orcamentos', rotulo: 'Orçamentos', Icone: Proposta },
 ] as const;
 
 interface PropriedadesEspaco {
@@ -253,6 +259,18 @@ export function EspacoComercial({
           )}
           {dados && secao === 'agenda' && (
             <Agenda dados={dados} enviar={enviar} abrir={abrir} ocupado={ocupado} atalho={atalho} />
+          )}
+          {dados && secao === 'catalogo' && (
+            <Catalogo dados={dados} enviar={enviar} ocupado={ocupado} />
+          )}
+          {dados && secao === 'orcamentos' && (
+            <Orcamentos
+              dados={dados}
+              enviar={enviar}
+              ocupado={ocupado}
+              abrir={abrir}
+              atalho={atalho}
+            />
           )}
           <span className="crm-papel">
             {papel === 'administrador' ? 'Administrador' : 'Comercial'}
