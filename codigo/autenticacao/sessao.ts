@@ -2,15 +2,19 @@ import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders as obterCabecalhos } from '@tanstack/react-start/server';
 
 export const consultarSessao = createServerFn({ method: 'GET' }).handler(async () => {
-  const { obterAutenticacao } = await import('../servidor/autenticacao-na-nuvem');
+  const { obterAutenticacao, obterCredenciaisGoogle } =
+    await import('../servidor/autenticacao-na-nuvem');
   const autenticacao = obterAutenticacao();
-  if (!autenticacao) return { disponivel: false, usuario: null };
+  if (!autenticacao) return { disponivel: false, googleDisponivel: false, usuario: null };
+
+  const googleDisponivel = Boolean(obterCredenciaisGoogle());
 
   const sessao = await autenticacao.api.getSession({ headers: obterCabecalhos() });
-  if (!sessao) return { disponivel: true, usuario: null };
+  if (!sessao) return { disponivel: true, googleDisponivel, usuario: null };
 
   return {
     disponivel: true,
+    googleDisponivel,
     usuario: {
       nome: sessao.user.name,
       papel:

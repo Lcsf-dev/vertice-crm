@@ -5,14 +5,22 @@ import type { FormEvent as EventoFormulario } from 'react';
 import { Botao } from '../componentes/botao';
 import { clienteDeAutenticacao } from './cliente';
 
-export function FormularioDeAcesso() {
+export function FormularioDeAcesso({
+  googleDisponivel,
+  falhaGoogle,
+}: {
+  googleDisponivel: boolean;
+  falhaGoogle: boolean;
+}) {
   const navegar = usarNavegacao();
   const [etapa, definirEtapa] = usarEstado<'credenciais' | 'autenticador' | 'recuperacao'>(
     'credenciais',
   );
   const [mostrarSenha, definirMostrarSenha] = usarEstado(false);
   const [enviando, definirEnviando] = usarEstado(false);
-  const [mensagem, definirMensagem] = usarEstado('');
+  const [mensagem, definirMensagem] = usarEstado(
+    falhaGoogle ? 'Não foi possível entrar com o Google. Use uma conta comercial autorizada.' : '',
+  );
 
   async function entrar(evento: EventoFormulario<HTMLFormElement>) {
     evento.preventDefault();
@@ -61,6 +69,24 @@ export function FormularioDeAcesso() {
       await navegar({ to: '/painel' });
     } catch {
       definirMensagem('O acesso está indisponível. Tente novamente em instantes.');
+    } finally {
+      definirEnviando(false);
+    }
+  }
+
+  async function entrarComGoogle() {
+    definirEnviando(true);
+    definirMensagem('');
+
+    try {
+      const resposta = await clienteDeAutenticacao.signIn.social({
+        provider: 'google',
+        callbackURL: '/painel',
+        errorCallbackURL: '/acesso?falhaGoogle=1',
+      });
+      if (resposta.error) definirMensagem('Não foi possível iniciar o acesso pelo Google.');
+    } catch {
+      definirMensagem('O acesso pelo Google está indisponível. Tente novamente em instantes.');
     } finally {
       definirEnviando(false);
     }
@@ -139,6 +165,17 @@ export function FormularioDeAcesso() {
         {enviando ? 'Aguarde…' : etapa === 'credenciais' ? 'Entrar' : 'Confirmar'}
         <SetaParaDireita size={17} aria-hidden="true" />
       </Botao>
+      {etapa === 'credenciais' && googleDisponivel && (
+        <Botao
+          type="button"
+          variante="contorno"
+          className="mt-3 w-full"
+          disabled={enviando}
+          onClick={entrarComGoogle}
+        >
+          Entrar com Google
+        </Botao>
+      )}
       {etapa !== 'credenciais' && (
         <div className="flex flex-wrap justify-between gap-3 pt-3">
           <button

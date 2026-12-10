@@ -37,7 +37,7 @@ A demonstração usa fichas fictícias e guarda os registros no navegador. **Res
 - **Relatórios** com período por data de encerramento, valor ganho, conversão e motivos de perda. A conversão é ganhas ÷ (ganhas + perdidas). A venda é a negociação ganha.
 - **Configurações** com organização das etapas abertas do funil e descrição dos papéis Administrador e Comercial. O servidor verifica sessão, segundo fator administrativo e autorização para editar etapas.
 
-A prévia da página inicial continua ilustrativa. Cadastro autônomo de contas, acesso pelo Google, transcrição, sincronização com o WhatsApp, pagamentos e emissão fiscal estão fora desta entrega.
+A prévia da página inicial continua ilustrativa. Cadastro autônomo de contas, transcrição, sincronização com o WhatsApp, pagamentos e emissão fiscal estão fora desta entrega.
 
 ## 🗄️ Área autenticada e banco
 
@@ -46,6 +46,8 @@ A aplicação usa React 19, TypeScript, TanStack Start e Router, Vite 7, Tailwin
 Para testar a área autenticada localmente, copie `.dev.vars.exemplo` para `.dev.vars`, preencha `BETTER_AUTH_SECRET` com um segredo próprio de pelo menos 32 caracteres, confirme `ENDERECO_PUBLICO` e rode `npm run banco:migrar-local`. A pasta `banco/migracoes` contém a sequência de migrações. A base autenticada usa um banco de equipe. Contas previamente provisionadas com o papel legado `membro` usam as permissões de Comercial.
 
 O cadastro de contas é restrito. O responsável pelo banco pode preparar uma primeira conta administrativa com `ferramentas/preparar-conta.ts` no Node.js 24, fornecendo o nome e o e-mail como argumentos e a senha pela entrada padrão. O SQL contém o resumo criptográfico da senha. Guarde-o temporariamente fora do projeto e aplique-o somente ao banco escolhido. No primeiro acesso, o painel orienta a configuração do aplicativo autenticador.
+
+O botão **Entrar com Google** fica disponível quando `GOOGLE_IDENTIFICADOR` e `GOOGLE_SEGREDO` estão configurados no Worker. Cadastre `https://vertice-crm.gestaopro.workers.dev/api/autenticacao/callback/google` como URI de redirecionamento autorizado no cliente OAuth do Google e guarde o segredo no Cloudflare. O Google só permite o acesso de contas comerciais previamente cadastradas com o mesmo e-mail verificado. Administradores e usuários com segundo fator ativo entram com a senha e o aplicativo autenticador.
 
 A implantação da versão comercial e as migrações remotas dependem de autorização. Em produção, `ENDERECO_PUBLICO` aponta para a origem HTTPS do Worker e `BETTER_AUTH_SECRET` fica nos segredos do Worker.
 

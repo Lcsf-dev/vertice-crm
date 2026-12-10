@@ -2,11 +2,17 @@ import { betterAuth as criarAutenticacao } from 'better-auth';
 import type { BetterAuthOptions as OpcoesBetterAuth } from 'better-auth';
 import { twoFactor as configurarSegundoFator } from 'better-auth/plugins';
 
+type CredenciaisGoogle = {
+  identificador: string;
+  segredo: string;
+};
+
 type ConfiguracaoDeAutenticacao = {
   banco: NonNullable<OpcoesBetterAuth['database']>;
   endereco: string;
   segredo: string;
   permitirCadastro?: boolean;
+  google?: CredenciaisGoogle;
 };
 
 export function configurarAutenticacao({
@@ -14,6 +20,7 @@ export function configurarAutenticacao({
   endereco,
   segredo,
   permitirCadastro = false,
+  google,
 }: ConfiguracaoDeAutenticacao) {
   return criarAutenticacao({
     appName: 'Vértice CRM',
@@ -27,6 +34,15 @@ export function configurarAutenticacao({
       minPasswordLength: 12,
       maxPasswordLength: 128,
     },
+    socialProviders: google
+      ? {
+          google: {
+            clientId: google.identificador,
+            clientSecret: google.segredo,
+            disableSignUp: true,
+          },
+        }
+      : undefined,
     session: {
       modelName: 'sessoes',
       expiresIn: 8 * 60 * 60,
@@ -50,11 +66,41 @@ export function configurarAutenticacao({
         createdAt: 'criado_em',
         updatedAt: 'atualizado_em',
       },
+      async validateUserInfo({ user: perfil, source: origem }, contexto) {
+        if (origem.oauth?.providerId !== 'google') return;
+
+        const email = perfil.email?.toLowerCase();
+        const dominio = origem.oauth.profile?.hd;
+        const emailGerenciadoPeloGoogle =
+          email?.endsWith('@gmail.com') ||
+          (typeof dominio === 'string' && email?.endsWith('@' + dominio.toLowerCase()));
+
+        if (perfil.emailVerified && emailGerenciadoPeloGoogle && perfil.id) {
+          const conta = await contexto.context.internalAdapter.findUserById(perfil.id);
+          const papel = conta && 'papel' in conta ? conta.papel : null;
+          const segundoFatorAtivo = conta && 'twoFactorEnabled' in conta && conta.twoFactorEnabled;
+
+          // O Better Auth exige o segundo fator apenas no acesso por credenciais.
+          if (
+            conta &&
+            conta.email.toLowerCase() === email &&
+            (papel === 'comercial' || papel === 'membro') &&
+            !segundoFatorAtivo
+          ) {
+            return;
+          }
+        }
+
+        return { error: 'acesso_google_nao_autorizado' };
+      },
       additionalFields: {
         papel: { type: 'string', defaultValue: 'membro', input: false },
       },
     },
     account: {
+      // O perfil validado pelo Google confirma a titularidade do e-mail já autorizado.
+      accountLinking: google ? { requireLocalEmailVerified: false } : undefined,
+      encryptOAuthTokens: Boolean(google),
       modelName: 'contas_de_acesso',
       fields: {
         accountId: 'identificador_da_conta',

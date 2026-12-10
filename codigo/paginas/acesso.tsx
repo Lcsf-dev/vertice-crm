@@ -3,7 +3,15 @@ import { ArrowLeft as SetaParaEsquerda, LockKeyhole as Cadeado } from 'lucide-re
 import { FormularioDeAcesso } from '../autenticacao/formulario-de-acesso';
 import { Marca } from '../componentes/marca';
 
-export function PaginaAcesso({ autenticacaoDisponivel }: { autenticacaoDisponivel: boolean }) {
+export function PaginaAcesso({
+  autenticacaoDisponivel,
+  googleDisponivel,
+  falhaGoogle,
+}: {
+  autenticacaoDisponivel: boolean;
+  googleDisponivel: boolean;
+  falhaGoogle: boolean;
+}) {
   return (
     <div className="acesso">
       <aside className="acesso__institucional">
@@ -29,7 +37,7 @@ export function PaginaAcesso({ autenticacaoDisponivel }: { autenticacaoDisponive
           {autenticacaoDisponivel ? (
             <>
               <p className="acesso__aviso">Use o e-mail e a senha da sua conta.</p>
-              <FormularioDeAcesso />
+              <FormularioDeAcesso googleDisponivel={googleDisponivel} falhaGoogle={falhaGoogle} />
             </>
           ) : (
             <p className="acesso__aviso">
