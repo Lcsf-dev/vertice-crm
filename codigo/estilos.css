@@ -80,7 +80,7 @@ button {
 }
 
 .cabecalho nav a,
-.rodape > a:last-child {
+.rodape__acoes a {
   font-size: 0.88rem;
   font-weight: 600;
 }
@@ -543,6 +543,8 @@ button {
 
 .rodape {
   display: flex;
+  flex-wrap: wrap;
+  padding-block: 12px;
   min-height: 83px;
   align-items: center;
   justify-content: space-between;
@@ -550,11 +552,23 @@ button {
   border-top: 1px solid #e0ded7;
 }
 
+.rodape__acoes,
+.rodape__acoes a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.rodape__acoes {
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
 .rodape .marca__produto {
   color: var(--laranja-escuro);
 }
 
-.rodape > a:last-child:hover,
+.rodape__acoes a:hover,
 .acesso__voltar:hover {
   color: var(--laranja-escuro);
 }
