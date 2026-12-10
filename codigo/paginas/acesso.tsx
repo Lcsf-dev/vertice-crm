@@ -1,5 +1,6 @@
 import { Link as Ligacao } from '@tanstack/react-router';
 import { ArrowLeft as SetaParaEsquerda, LockKeyhole as Cadeado } from 'lucide-react';
+import { DefinirSenha } from '../autenticacao/definir-senha';
 import { FormularioDeAcesso } from '../autenticacao/formulario-de-acesso';
 import { Marca } from '../componentes/marca';
 
@@ -7,10 +8,12 @@ export function PaginaAcesso({
   autenticacaoDisponivel,
   googleDisponivel,
   falhaGoogle,
+  definirSenha,
 }: {
   autenticacaoDisponivel: boolean;
   googleDisponivel: boolean;
   falhaGoogle: boolean;
+  definirSenha: boolean;
 }) {
   return (
     <div className="acesso">
@@ -33,11 +36,16 @@ export function PaginaAcesso({
           <div className="acesso__icone">
             <Cadeado size={23} aria-hidden="true" />
           </div>
-          <h1 id="titulo-acesso">Acesse sua conta</h1>
-          {autenticacaoDisponivel ? (
+          <h1 id="titulo-acesso">{definirSenha ? 'Defina sua senha' : 'Acesse sua conta'}</h1>
+          {definirSenha ? (
+            <DefinirSenha />
+          ) : autenticacaoDisponivel ? (
             <>
               <p className="acesso__aviso">Use o e-mail e a senha da sua conta.</p>
               <FormularioDeAcesso googleDisponivel={googleDisponivel} falhaGoogle={falhaGoogle} />
+              <p className="acesso__aviso mt-3">
+                Para recuperar sua senha, use o link de recuperação ou fale com o administrador.
+              </p>
             </>
           ) : (
             <p className="acesso__aviso">

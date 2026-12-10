@@ -79,13 +79,15 @@ export function configurarAutenticacao({
           const conta = await contexto.context.internalAdapter.findUserById(perfil.id);
           const papel = conta && 'papel' in conta ? conta.papel : null;
           const segundoFatorAtivo = conta && 'twoFactorEnabled' in conta && conta.twoFactorEnabled;
+          const acessoRevogado = conta && 'acessoRevogadoEm' in conta && conta.acessoRevogadoEm;
 
           // O Better Auth exige o segundo fator apenas no acesso por credenciais.
           if (
             conta &&
             conta.email.toLowerCase() === email &&
             (papel === 'comercial' || papel === 'membro') &&
-            !segundoFatorAtivo
+            !segundoFatorAtivo &&
+            !acessoRevogado
           ) {
             return;
           }
@@ -95,6 +97,12 @@ export function configurarAutenticacao({
       },
       additionalFields: {
         papel: { type: 'string', defaultValue: 'membro', input: false },
+        acessoRevogadoEm: {
+          type: 'string',
+          fieldName: 'acesso_revogado_em',
+          required: false,
+          input: false,
+        },
       },
     },
     account: {
@@ -137,6 +145,16 @@ export function configurarAutenticacao({
       cookiePrefix: 'vertice',
       useSecureCookies: new URL(endereco).protocol === 'https:',
       ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] },
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          async before(sessao, contexto) {
+            const conta = await contexto?.context.internalAdapter.findUserById(sessao.userId);
+            if (!conta || ('acessoRevogadoEm' in conta && conta.acessoRevogadoEm)) return false;
+          },
+        },
+      },
     },
     plugins: [
       configurarSegundoFator({

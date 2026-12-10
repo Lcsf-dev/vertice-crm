@@ -27,6 +27,7 @@ import { Relatorios } from './telas/relatorios';
 import { Orcamentos } from './telas/orcamentos';
 import { Contatos } from './telas/contatos';
 import { EstadoVazio } from './telas/controles';
+import { Equipe } from './telas/equipe';
 import { Funil } from './telas/funil';
 import { PainelComercial } from './telas/painel';
 import { Prospeccao } from './telas/prospeccao';
@@ -285,6 +286,9 @@ export function EspacoComercial({
           {dados && secao === 'relatorios' && <Relatorios dados={dados} />}
           {dados && secao === 'configuracoes' && (
             <Configuracoes dados={dados} papel={papel} enviar={enviar} ocupado={ocupado} />
+          )}
+          {dados && secao === 'configuracoes' && papel === 'administrador' && !demonstracao && (
+            <Equipe />
           )}
           <span className="crm-papel">
             {papel === 'administrador' ? 'Administrador' : 'Comercial'}

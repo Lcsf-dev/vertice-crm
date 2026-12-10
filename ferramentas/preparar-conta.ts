@@ -27,6 +27,12 @@ try {
       'utf8',
     ),
   );
+  banco.exec(
+    readFileSync(
+      new URL('../banco/migracoes/0004_gerenciar_acessos_da_equipe.sql', import.meta.url),
+      'utf8',
+    ),
+  );
   const autenticacao = configurarAutenticacao({
     banco,
     endereco: 'http://127.0.0.1:8081',

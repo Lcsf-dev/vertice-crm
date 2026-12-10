@@ -10,7 +10,9 @@ export const consultarSessao = createServerFn({ method: 'GET' }).handler(async (
   const googleDisponivel = Boolean(obterCredenciaisGoogle());
 
   const sessao = await autenticacao.api.getSession({ headers: obterCabecalhos() });
-  if (!sessao) return { disponivel: true, googleDisponivel, usuario: null };
+  if (!sessao || sessao.user.acessoRevogadoEm) {
+    return { disponivel: true, googleDisponivel, usuario: null };
+  }
 
   return {
     disponivel: true,

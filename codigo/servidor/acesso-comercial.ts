@@ -18,12 +18,14 @@ export async function exigirAcessoComercial(requisicao: Request, gravacao: boole
   }
 
   const sessao = await autenticacao.api.getSession({ headers: requisicao.headers });
-  if (!sessao) throw new ErroComercial('Sua sessão terminou. Acesse sua conta novamente.');
+  if (!sessao || sessao.user.acessoRevogadoEm) {
+    throw new ErroComercial('Sua sessão terminou. Acesse sua conta novamente.');
+  }
 
   const papel = identificarPapel(sessao.user.papel);
   if (!papel) throw new ErroComercial('Sua conta não tem acesso à área comercial.');
   if (papel === 'administrador' && !sessao.user.twoFactorEnabled) {
     throw new ErroComercial('Configure o segundo fator para usar a área comercial.');
   }
-  return { banco, papel, autor: sessao.user.name };
+  return { banco, papel, autor: sessao.user.name, usuarioId: sessao.user.id };
 }
