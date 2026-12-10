@@ -1,6 +1,7 @@
 export const secoesComerciais = [
   'painel',
   'contatos',
+  'prospeccao',
   'funil',
   'agenda',
   'catalogo',

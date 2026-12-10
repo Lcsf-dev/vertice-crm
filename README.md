@@ -31,6 +31,7 @@ A demonstração usa fichas fictícias e guarda os registros no navegador. **Res
 ## ✅ Funcionalidades desta versão
 
 - **Contatos** com cadastro, busca, filtros, arquivamento, ficha, anotações e histórico. Na área autenticada, números válidos podem abrir o WhatsApp com mensagem opcional. O usuário confirma o envio no próprio WhatsApp.
+- **Prospecção** com interessados ativos, prioridade para retornos atrasados e atalhos para a ficha e a agenda.
 - **Funil** com negociações vinculadas aos contatos, valores, próximos passos e mudança de etapa pelo seletor. Negociações podem ser ganhas ou perdidas, com motivo opcional.
 - **Agenda e painel** com retornos, ligações e compromissos, reagendamento, conclusão e indicadores calculados a partir dos registros.
 - **Catálogo e orçamentos** com produtos e serviços ativos ou inativos, propostas vinculadas a negociações, itens, descontos e situação. O orçamento guarda a descrição e o preço usados em cada item.

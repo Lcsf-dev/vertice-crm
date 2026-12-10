@@ -10,6 +10,7 @@ import {
   LogOut as Sair,
   Menu as IconeMenu,
   RotateCcw as Restaurar,
+  Target as Alvo,
   UsersRound as Pessoas,
 } from 'lucide-react';
 import { useEffect as usarEfeito, useState as usarEstado } from 'react';
@@ -28,11 +29,13 @@ import { Contatos } from './telas/contatos';
 import { EstadoVazio } from './telas/controles';
 import { Funil } from './telas/funil';
 import { PainelComercial } from './telas/painel';
+import { Prospeccao } from './telas/prospeccao';
 import './estilos-comerciais.css';
 
 const menu = [
   { secao: 'painel', rotulo: 'Visão geral', Icone: VisaoGeral },
   { secao: 'contatos', rotulo: 'Contatos', Icone: Pessoas },
+  { secao: 'prospeccao', rotulo: 'Prospecção', Icone: Alvo },
   { secao: 'funil', rotulo: 'Funil', Icone: Quadro },
   { secao: 'agenda', rotulo: 'Agenda', Icone: Calendario },
   { secao: 'catalogo', rotulo: 'Catálogo', Icone: Caixa },
@@ -260,6 +263,7 @@ export function EspacoComercial({
               demonstracao={demonstracao}
             />
           )}
+          {dados && secao === 'prospeccao' && <Prospeccao dados={dados} abrir={abrir} />}
           {dados && secao === 'funil' && (
             <Funil dados={dados} enviar={enviar} abrir={abrir} ocupado={ocupado} atalho={atalho} />
           )}
