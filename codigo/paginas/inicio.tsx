@@ -39,7 +39,7 @@ export function PaginaInicial() {
             <a href="#demonstracao">Visão do produto</a>
           </nav>
           <Botao comoFilho variante="contorno">
-            <Ligacao to="/acesso">
+            <Ligacao to="/acesso" target="_blank" rel="noopener noreferrer">
               Acessar <SetaParaDireita size={15} aria-hidden="true" />
             </Ligacao>
           </Botao>
@@ -60,12 +60,14 @@ export function PaginaInicial() {
               </p>
               <div className="apresentacao__acoes">
                 <Botao comoFilho>
-                  <Ligacao to="/acesso">
+                  <Ligacao to="/acesso" target="_blank" rel="noopener noreferrer">
                     Acessar o Vértice <SetaParaDireita size={18} aria-hidden="true" />
                   </Ligacao>
                 </Botao>
                 <Botao comoFilho variante="contorno">
-                  <Ligacao to="/demonstracao">Explorar demonstração</Ligacao>
+                  <Ligacao to="/demonstracao" target="_blank" rel="noopener noreferrer">
+                    Explorar demonstração
+                  </Ligacao>
                 </Botao>
                 <a className="ligacao-discreta" href="#recursos">
                   Conhecer recursos <SetaParaBaixo size={16} aria-hidden="true" />
@@ -114,7 +116,9 @@ export function PaginaInicial() {
             </svg>
             (21) 99344-9434
           </a>
-          <Ligacao to="/acesso">Acessar o Vértice</Ligacao>
+          <Ligacao to="/acesso" target="_blank" rel="noopener noreferrer">
+            Acessar o Vértice
+          </Ligacao>
         </div>
       </footer>
     </>
