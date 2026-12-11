@@ -2,6 +2,8 @@
 
 **Veja o próximo passo.** O Vértice CRM organiza contatos, negociações, propostas e compromissos comerciais.
 
+![Página inicial do Vértice CRM com a prévia do painel comercial](./imagens/pagina-inicial.png)
+
 ## 🌐 Versão publicada
 
 O [Vértice CRM](https://vertice-crm.gestaopro.workers.dev/) está publicado no Cloudflare Workers. Para testar o fluxo comercial sem conta, abra a [demonstração](https://vertice-crm.gestaopro.workers.dev/demonstracao). Para entrar com uma conta, use a [tela de acesso](https://vertice-crm.gestaopro.workers.dev/acesso).
