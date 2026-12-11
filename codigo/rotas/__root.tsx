@@ -7,18 +7,38 @@ import {
 } from '@tanstack/react-router';
 import type { ReactNode as ConteudoReact } from 'react';
 import enderecoEstilos from '../estilos.css?url';
+import enderecoCartao from '../../imagens/vertice-compartilhamento.png?url';
 import enderecoMarca from '../../imagens/vertice-marca.svg?url';
+
+const enderecoPublico = 'https://vertice-crm.gestaopro.workers.dev/';
+const tituloPublico = 'Vértice CRM | Veja o próximo passo.';
+const descricaoPublica =
+  'Organize contatos, negociações e tarefas. Acompanhe cada oportunidade da primeira conversa à venda.';
+const imagemPublica = new URL(enderecoCartao, enderecoPublico).href;
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Vértice CRM | Veja o próximo passo.' },
+      { title: tituloPublico },
+      { name: 'description', content: descricaoPublica },
+      // A tela de acesso também usa o cartão público, inclusive após o redirecionamento do painel.
+      { property: 'og:type', content: 'website' },
+      { property: 'og:locale', content: 'pt_BR' },
+      { property: 'og:site_name', content: 'Vértice CRM' },
+      { property: 'og:url', content: enderecoPublico },
+      { property: 'og:title', content: tituloPublico },
+      { property: 'og:description', content: descricaoPublica },
+      { property: 'og:image', content: imagemPublica },
+      { property: 'og:image:type', content: 'image/png' },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
       {
-        name: 'description',
-        content: 'Organize contatos, oportunidades e tarefas comerciais em um só lugar.',
+        property: 'og:image:alt',
+        content: 'Logomarca do Vértice CRM e o slogan Veja o próximo passo.',
       },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [
       { rel: 'stylesheet', href: enderecoEstilos },
