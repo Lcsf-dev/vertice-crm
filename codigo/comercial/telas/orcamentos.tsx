@@ -6,6 +6,7 @@ import type { DadosComerciais, Orcamento } from '../modelo';
 import type { AbrirSecao, AtalhoComercial } from '../navegacao';
 import { CabecalhoDeSecao, EstadoVazio } from './controles';
 import type { EnviarOperacao } from './controles';
+import { ExportarOrcamento } from './exportar-orcamento';
 import { FormularioOrcamento } from './formulario-orcamento';
 
 const situacoes: Record<Orcamento['situacao'], string> = {
@@ -32,9 +33,18 @@ export function Orcamentos({
     atalho?.acao === 'orcamento' ? 'novo' : undefined,
   );
   const [filtro, definirFiltro] = usarEstado('todos');
+  const [exportacao, definirExportacao] = usarEstado<string>();
   const orcamentos = dados.orcamentos
     .filter((orcamento) => filtro === 'todos' || orcamento.situacao === filtro)
     .sort((primeiro, segundo) => segundo.criado_em.localeCompare(primeiro.criado_em));
+
+  const orcamentoParaExportar = dados.orcamentos.find((orcamento) => orcamento.id === exportacao);
+  const negociacaoParaExportar = dados.negociacoes.find(
+    (negociacao) => negociacao.id === orcamentoParaExportar?.negociacao_id,
+  );
+  const clienteParaExportar = dados.contatos.find(
+    (contato) => contato.id === negociacaoParaExportar?.contato_id,
+  );
 
   return (
     <>
@@ -42,7 +52,13 @@ export function Orcamentos({
         titulo="Orçamentos"
         descricao="Monte propostas com itens do catálogo e acompanhe as respostas."
         acao={
-          <Botao type="button" onClick={() => definirEdicao('novo')}>
+          <Botao
+            type="button"
+            onClick={() => {
+              definirExportacao(undefined);
+              definirEdicao('novo');
+            }}
+          >
             <Adicionar size={17} aria-hidden="true" /> Novo orçamento
           </Botao>
         }
@@ -61,6 +77,15 @@ export function Orcamentos({
           ocupado={ocupado}
           abrir={abrir}
           fechar={() => definirEdicao(undefined)}
+        />
+      )}
+      {orcamentoParaExportar && (
+        <ExportarOrcamento
+          key={orcamentoParaExportar.id}
+          orcamento={orcamentoParaExportar}
+          titulo={negociacaoParaExportar?.titulo ?? 'Orçamento'}
+          cliente={clienteParaExportar?.nome}
+          fechar={() => definirExportacao(undefined)}
         />
       )}
       <div className="crm-filtros crm-filtros-catalogo">
@@ -116,9 +141,22 @@ export function Orcamentos({
                 <button
                   type="button"
                   className="crm-botao-secundario"
-                  onClick={() => definirEdicao(orcamento)}
+                  onClick={() => {
+                    definirExportacao(undefined);
+                    definirEdicao(orcamento);
+                  }}
                 >
                   Editar orçamento
+                </button>
+                <button
+                  type="button"
+                  className="crm-botao-secundario"
+                  onClick={() => {
+                    definirEdicao(undefined);
+                    definirExportacao(orcamento.id);
+                  }}
+                >
+                  Gerar PDF
                 </button>
                 <label>
                   Situação do orçamento

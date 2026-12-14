@@ -45,6 +45,7 @@ export function FormularioComercial({
   ocupado,
   children: campos,
   mensagem,
+  rotuloEnviar = 'Salvar',
 }: {
   titulo: string;
   onSubmit: (evento: EventoFormulario<HTMLFormElement>) => void | Promise<void>;
@@ -52,6 +53,7 @@ export function FormularioComercial({
   ocupado: boolean;
   children: ConteudoReact;
   mensagem?: string;
+  rotuloEnviar?: string;
 }) {
   const cabecalho = usarReferencia<HTMLHeadingElement>(null);
   usarEfeito(() => {
@@ -73,7 +75,7 @@ export function FormularioComercial({
           )}
           <div className="crm-acoes">
             <Botao type="submit" disabled={ocupado}>
-              {ocupado ? 'Salvando…' : 'Salvar'}
+              {ocupado ? 'Salvando…' : rotuloEnviar}
             </Botao>
             {fechar && (
               <button type="button" className="crm-botao-secundario" onClick={fechar}>
