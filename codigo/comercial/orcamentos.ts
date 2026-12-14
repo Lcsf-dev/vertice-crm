@@ -78,11 +78,11 @@ export function aplicarOperacaoDeOrcamento(
         existente?.negociacao_id ?? operacao.negociacao_id,
         'Negociação não encontrada.',
       );
-      const ids = new Set<string>();
+      const identificadoresDosItens = new Set<string>();
       const itens = operacao.itens.map((item): ItemDeOrcamento => {
-        if (item.id && ids.has(item.id))
+        if (item.id && identificadoresDosItens.has(item.id))
           throw new ErroComercial('Um dos itens aparece mais de uma vez no orçamento.');
-        if (item.id) ids.add(item.id);
+        if (item.id) identificadoresDosItens.add(item.id);
         const produto = localizarRegistro(
           dados.produtos,
           item.produto_id,
