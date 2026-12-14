@@ -9,6 +9,7 @@ import type { Contato, DadosComerciais } from '../modelo';
 import type { AbrirSecao } from '../navegacao';
 import type { EnviarOperacao } from './controles';
 import { HistoricoContato } from './historico-contato';
+import { RegistrarContatoERetorno } from './registrar-contato-e-retorno';
 
 export function FichaContato({
   contato,
@@ -30,6 +31,7 @@ export function FichaContato({
   fechar: () => void;
 }) {
   const [mensagem, definirMensagem] = usarEstado('');
+  const [registrandoContato, definirRegistroDeContato] = usarEstado(false);
   const tituloFicha = usarReferencia<HTMLHeadingElement>(null);
   usarEfeito(() => {
     tituloFicha.current?.focus();
@@ -80,7 +82,16 @@ export function FichaContato({
         enviar={enviar}
         ocupado={ocupado}
         editar={editar}
+        registrarContato={() => definirRegistroDeContato(true)}
       />
+      {registrandoContato && !contato.arquivado_em && (
+        <RegistrarContatoERetorno
+          contatoId={contato.id}
+          enviar={enviar}
+          ocupado={ocupado}
+          fechar={() => definirRegistroDeContato(false)}
+        />
+      )}
       {telefone && (
         <div className="crm-whatsapp">
           <label>
@@ -160,12 +171,14 @@ function AcoesDaFicha({
   enviar,
   ocupado,
   editar,
+  registrarContato,
 }: {
   contato: Contato;
   abrir: AbrirSecao;
   enviar: EnviarOperacao;
   ocupado: boolean;
   editar: () => void;
+  registrarContato: () => void;
 }) {
   return (
     <div className="crm-acoes">
@@ -201,6 +214,9 @@ function AcoesDaFicha({
             onClick={() => abrir('agenda', { acao: 'tarefa', contatoId: contato.id })}
           >
             Agendar retorno
+          </button>
+          <button type="button" className="crm-botao-secundario" onClick={registrarContato}>
+            Registrar contato e retorno
           </button>
         </>
       )}

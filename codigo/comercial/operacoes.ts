@@ -46,6 +46,13 @@ export const operacaoComercial = esquema.discriminatedUnion('acao', [
     texto: textoObrigatorio(2000),
   }),
   esquema.object({
+    acao: esquema.literal('registrar_contato_e_retorno'),
+    contato_id: identificador,
+    texto: textoObrigatorio(2000),
+    titulo: textoObrigatorio(140),
+    vencimento_em: instante,
+  }),
+  esquema.object({
     acao: esquema.literal('salvar_negociacao'),
     id: identificador.optional(),
     contato_id: identificador,
@@ -156,6 +163,30 @@ export function aplicarOperacao(
         criada_em: agora,
       };
       return { ...dados, anotacoes: [...dados.anotacoes, anotacao] };
+    }
+
+    case 'registrar_contato_e_retorno': {
+      if (new Date(operacao.vencimento_em).getTime() <= new Date(agora).getTime()) {
+        throw new ErroComercial('Escolha uma data e um horário futuros para o retorno.');
+      }
+      // O histórico e a agenda seguem na mesma operação para serem gravados juntos.
+      const comRetorno = aplicarOperacao(
+        dados,
+        {
+          acao: 'agendar',
+          contato_id: operacao.contato_id,
+          negociacao_id: null,
+          titulo: operacao.titulo,
+          tipo: 'retorno',
+          vencimento_em: operacao.vencimento_em,
+        },
+        contexto,
+      );
+      return aplicarOperacao(
+        comRetorno,
+        { acao: 'anotar', contato_id: operacao.contato_id, texto: operacao.texto },
+        contexto,
+      );
     }
 
     case 'salvar_negociacao': {
