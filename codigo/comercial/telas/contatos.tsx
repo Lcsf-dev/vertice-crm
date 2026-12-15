@@ -6,6 +6,7 @@ import type { AbrirSecao, AtalhoComercial } from '../navegacao';
 import { CabecalhoDeSecao, EstadoVazio, FormularioComercial, textoDoCampo } from './controles';
 import type { EnviarOperacao } from './controles';
 import { FichaContato } from './ficha-contato';
+import { ImportarContatos } from './importar-contatos';
 
 interface PropriedadesContatos {
   dados: DadosComerciais;
@@ -29,7 +30,7 @@ export function Contatos({
   const [busca, definirBusca] = usarEstado('');
   const [filtro, definirFiltro] = usarEstado<FiltroContatos>('ativos');
   const [selecionado, definirSelecionado] = usarEstado(atalho?.contatoId);
-  const [formulario, definirFormulario] = usarEstado<'novo' | 'editar'>();
+  const [formulario, definirFormulario] = usarEstado<'novo' | 'editar' | 'importar'>();
   const contato = dados.contatos.find((item) => item.id === selecionado);
   const termo = normalizarBusca(busca.trim());
   const lista = dados.contatos
@@ -49,12 +50,29 @@ export function Contatos({
         titulo="Contatos"
         descricao="Gerencie interessados, clientes e o histórico de cada ficha."
         acao={
-          <Botao type="button" onClick={() => definirFormulario('novo')}>
-            <Adicionar size={17} aria-hidden="true" /> Novo contato
-          </Botao>
+          <div className="crm-acoes">
+            <Botao type="button" onClick={() => definirFormulario('novo')}>
+              <Adicionar size={17} aria-hidden="true" /> Novo contato
+            </Botao>
+            <button
+              type="button"
+              className="crm-botao-secundario"
+              onClick={() => definirFormulario('importar')}
+            >
+              Importar CSV
+            </button>
+          </div>
         }
       />
-      {formulario && (
+      {formulario === 'importar' && (
+        <ImportarContatos
+          contatos={dados.contatos}
+          enviar={enviar}
+          ocupado={ocupado}
+          fechar={() => definirFormulario(undefined)}
+        />
+      )}
+      {(formulario === 'novo' || formulario === 'editar') && (
         <EditarContato
           contato={formulario === 'editar' ? contato : undefined}
           enviar={async (operacao) => {

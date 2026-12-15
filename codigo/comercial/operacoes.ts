@@ -1,7 +1,9 @@
 import { z as esquema } from 'zod';
 import { aplicarConfiguracao, operacoesDeConfiguracao } from './configuracoes';
+import { conferirImportacao, dadosDoContato, limiteDaImportacao } from './importacao-de-contatos';
 import type { Contato, DadosComerciais, Etapa, PapelComercial } from './modelo';
-import { tiposDeContato, tiposDeTarefa } from './modelo';
+import type { DadosDoContato } from './importacao-de-contatos';
+import { tiposDeTarefa } from './modelo';
 import { aplicarOperacaoDeOrcamento, operacoesDeOrcamento } from './orcamentos';
 
 import {
@@ -17,10 +19,6 @@ import {
 export { ErroComercial } from './regras';
 
 const instante = esquema.iso.datetime();
-const email = esquema.union([
-  esquema.literal(''),
-  esquema.email('Informe um e-mail válido.').max(254),
-]);
 
 export const operacaoComercial = esquema.discriminatedUnion('acao', [
   ...operacoesDeOrcamento,
@@ -28,12 +26,11 @@ export const operacaoComercial = esquema.discriminatedUnion('acao', [
   esquema.object({
     acao: esquema.literal('salvar_contato'),
     id: identificador.optional(),
-    nome: textoObrigatorio(120),
-    empresa: textoOpcional(120),
-    telefone: textoOpcional(32),
-    email,
-    origem: textoOpcional(80),
-    tipo: esquema.enum(tiposDeContato),
+    ...dadosDoContato.shape,
+  }),
+  esquema.object({
+    acao: esquema.literal('importar_contatos'),
+    contatos: esquema.array(dadosDoContato).min(1).max(limiteDaImportacao),
   }),
   esquema.object({
     acao: esquema.literal('arquivar_contato'),
@@ -113,6 +110,20 @@ export function etapasOrdenadas(etapas: Etapa[]) {
   return [...etapas].sort((primeira, segunda) => primeira.ordem - segunda.ordem);
 }
 
+function construirContato(campos: DadosDoContato, agora: string, existente?: Contato): Contato {
+  return {
+    id: existente?.id ?? crypto.randomUUID(),
+    nome: campos.nome,
+    empresa: campos.empresa,
+    telefone: campos.telefone,
+    email: campos.email.toLowerCase(),
+    origem: campos.origem,
+    tipo: campos.tipo,
+    criado_em: existente?.criado_em ?? agora,
+    arquivado_em: existente?.arquivado_em ?? null,
+  };
+}
+
 export function aplicarOperacao(
   dados: DadosComerciais,
   operacao: OperacaoComercial,
@@ -132,19 +143,21 @@ export function aplicarOperacao(
     case 'salvar_contato': {
       const existente = operacao.id
         ? localizarRegistro(dados.contatos, operacao.id, 'Contato não encontrado.')
-        : null;
-      const contato: Contato = {
-        id: existente?.id ?? crypto.randomUUID(),
-        nome: operacao.nome,
-        empresa: operacao.empresa,
-        telefone: operacao.telefone,
-        email: operacao.email.toLowerCase(),
-        origem: operacao.origem,
-        tipo: operacao.tipo,
-        criado_em: existente?.criado_em ?? agora,
-        arquivado_em: existente?.arquivado_em ?? null,
-      };
+        : undefined;
+      const contato = construirContato(operacao, agora, existente);
       return { ...dados, contatos: substituirRegistro(dados.contatos, contato) };
+    }
+
+    case 'importar_contatos': {
+      const revisao = conferirImportacao(operacao.contatos, dados.contatos);
+      const indiceComErro = revisao.findIndex((registro) => registro.erro !== null);
+      if (indiceComErro !== -1) {
+        throw new ErroComercial(
+          'Registro ' + (indiceComErro + 1) + ': ' + revisao[indiceComErro].erro,
+        );
+      }
+      const novosContatos = operacao.contatos.map((contato) => construirContato(contato, agora));
+      return { ...dados, contatos: [...dados.contatos, ...novosContatos] };
     }
 
     case 'arquivar_contato': {
