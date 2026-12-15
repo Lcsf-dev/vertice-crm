@@ -33,10 +33,13 @@ A demonstração usa fichas fictícias e guarda os registros no navegador. **Res
 ## ✅ Funcionalidades desta versão
 
 - **Contatos** com cadastro, busca, filtros, arquivamento, ficha, anotações e histórico. Na área autenticada, números válidos podem abrir o WhatsApp com mensagem opcional. O usuário confirma o envio no próprio WhatsApp.
+- **Importação de contatos por CSV** com prévia, revisão dos dados antes de importar e identificação de duplicatas.
+- **Cadastro de contato com retorno** em um único formulário, com o compromisso vinculado à ficha cadastrada.
 - **Prospecção** com interessados ativos, prioridade para retornos atrasados e atalhos para a ficha e a agenda.
 - **Funil** com negociações vinculadas aos contatos, valores, próximos passos e mudança de etapa pelo seletor. Negociações podem ser ganhas ou perdidas, com motivo opcional.
 - **Agenda e painel** com retornos, ligações e compromissos, reagendamento, conclusão e indicadores calculados a partir dos registros.
 - **Catálogo e orçamentos** com produtos e serviços ativos ou inativos, propostas vinculadas a negociações, itens, descontos e situação. O orçamento guarda a descrição e o preço usados em cada item.
+- **PDF de orçamentos** para baixar uma cópia da proposta com itens, quantidades, preços, desconto e total.
 - **Relatórios** com período por data de encerramento, valor ganho, conversão e motivos de perda. A conversão é ganhas ÷ (ganhas + perdidas). A venda é a negociação ganha.
 - **Configurações** com organização das etapas abertas do funil e descrição dos papéis Administrador e Comercial. O servidor verifica sessão, segundo fator administrativo e autorização para editar etapas.
 
