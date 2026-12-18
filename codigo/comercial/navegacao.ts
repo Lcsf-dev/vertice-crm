@@ -13,7 +13,19 @@ export type SecaoComercial = (typeof secoesComerciais)[number];
 export type EnderecoComercial = '/painel' | '/demonstracao';
 
 export interface AtalhoComercial {
-  acao: 'contato' | 'negociacao' | 'tarefa' | 'orcamento';
+  acao:
+    | 'contato'
+    | 'negociacao'
+    | 'tarefa'
+    | 'orcamento'
+    | 'buscar'
+    | 'abertas'
+    | 'atrasadas'
+    | 'etapa'
+    | 'periodo';
+  registroId?: string;
+  inicio?: string;
+  fim?: string;
   contatoId?: string;
   negociacaoId?: string;
 }

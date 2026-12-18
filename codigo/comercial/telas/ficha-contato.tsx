@@ -1,3 +1,5 @@
+import { Avatar } from './navegacao';
+import { Mail as Correio, Phone as Ligar, ArrowLeft as Voltar } from 'lucide-react';
 import { useEffect as usarEfeito, useRef as usarReferencia, useState as usarEstado } from 'react';
 import {
   formatarData,
@@ -30,6 +32,7 @@ export function FichaContato({
   editar: () => void;
   fechar: () => void;
 }) {
+  const [aba, mudarAba] = usarEstado('Visão geral');
   const [mensagem, definirMensagem] = usarEstado('');
   const [registrandoContato, definirRegistroDeContato] = usarEstado(false);
   const tituloFicha = usarReferencia<HTMLHeadingElement>(null);
@@ -48,82 +51,130 @@ export function FichaContato({
   return (
     <article className="crm-caixa crm-ficha" aria-label={'Ficha de ' + contato.nome}>
       <div className="crm-caixa-cabecalho">
-        <div>
-          <h2 ref={tituloFicha} tabIndex={-1}>
-            {contato.nome}
-          </h2>
-          <p>{contato.empresa || (contato.tipo === 'cliente' ? 'Cliente' : 'Interessado')}</p>
+        <div className="crm-pessoa">
+          <Avatar nome={contato.nome} />
+          <div>
+            <h2 ref={tituloFicha} tabIndex={-1}>
+              {contato.nome}
+            </h2>
+            <p>{contato.empresa || (contato.tipo === 'cliente' ? 'Cliente' : 'Interessado')}</p>
+          </div>
         </div>
         <button type="button" className="crm-ligacao" onClick={fechar}>
-          Fechar ficha
+          <Voltar size={15} /> Voltar à lista
         </button>
       </div>
-      <dl className="crm-ficha-dados">
-        <div>
-          <dt>E-mail</dt>
-          <dd>{contato.email || '—'}</dd>
-        </div>
-        <div>
-          <dt>Telefone</dt>
-          <dd>{contato.telefone || '—'}</dd>
-        </div>
-        <div>
-          <dt>Origem</dt>
-          <dd>{contato.origem || '—'}</dd>
-        </div>
-        <div>
-          <dt>Tipo</dt>
-          <dd>{contato.tipo === 'cliente' ? 'Cliente' : 'Interessado'}</dd>
-        </div>
-      </dl>
-      <AcoesDaFicha
-        contato={contato}
-        abrir={abrir}
-        enviar={enviar}
-        ocupado={ocupado}
-        editar={editar}
-        registrarContato={() => definirRegistroDeContato(true)}
-      />
-      {registrandoContato && !contato.arquivado_em && (
-        <RegistrarContatoERetorno
-          contatoId={contato.id}
-          enviar={enviar}
-          ocupado={ocupado}
-          fechar={() => definirRegistroDeContato(false)}
-        />
-      )}
-      {telefone && (
-        <div className="crm-whatsapp">
-          <label>
-            Mensagem opcional{' '}
-            <input
-              value={mensagem}
-              onChange={(evento) => definirMensagem(evento.target.value)}
-              maxLength={500}
-            />
-          </label>
+      <div className="crm-acoes crm-atalhos">
+        {telefone && (
+          <a className="crm-botao-secundario" href={'tel:+' + telefone}>
+            <Ligar size={15} /> Ligar
+          </a>
+        )}
+        {!demonstracao && /^[^\s?&#]+@[^\s?&#]+$/.test(contato.email) && (
           <a
-            className="crm-ligacao"
+            className="crm-botao-secundario"
+            href={'mailto:' + encodeURIComponent(contato.email).replace('%40', '@')}
+          >
+            <Correio size={15} /> E-mail
+          </a>
+        )}
+        {telefone && (
+          <a
+            className="crm-botao-secundario"
+            href={'https://wa.me/' + telefone}
             target="_blank"
             rel="noopener noreferrer"
-            href={
-              'https://wa.me/' +
-              telefone +
-              (mensagem.trim() ? '?text=' + encodeURIComponent(mensagem.trim()) : '')
-            }
           >
-            Conversar no WhatsApp
+            WhatsApp
           </a>
-        </div>
-      )}
-      <section className="crm-ficha-secao">
+        )}
+      </div>
+      <div className="crm-abas">
+        {['Visão geral', 'Histórico', 'Negociações'].map((nome) => (
+          <button
+            key={nome}
+            type="button"
+            aria-pressed={aba === nome}
+            onClick={() => mudarAba(nome)}
+          >
+            {nome}
+          </button>
+        ))}
+      </div>
+      {/* Manter as abas montadas preserva mensagens e anotações em edição. */}
+      <div hidden={aba !== 'Visão geral'}>
+        <dl className="crm-ficha-dados">
+          <div>
+            <dt>E-mail</dt>
+            <dd>{contato.email || '—'}</dd>
+          </div>
+          <div>
+            <dt>Telefone</dt>
+            <dd>{contato.telefone || '—'}</dd>
+          </div>
+          <div>
+            <dt>Origem</dt>
+            <dd>{contato.origem || '—'}</dd>
+          </div>
+          <div>
+            <dt>Tipo</dt>
+            <dd>{contato.tipo === 'cliente' ? 'Cliente' : 'Interessado'}</dd>
+          </div>
+        </dl>
+        <AcoesDaFicha
+          contato={contato}
+          abrir={abrir}
+          enviar={enviar}
+          ocupado={ocupado}
+          editar={editar}
+          registrarContato={() => definirRegistroDeContato(true)}
+        />
+        {registrandoContato && !contato.arquivado_em && (
+          <RegistrarContatoERetorno
+            contatoId={contato.id}
+            enviar={enviar}
+            ocupado={ocupado}
+            fechar={() => definirRegistroDeContato(false)}
+          />
+        )}
+        {telefone && (
+          <div className="crm-whatsapp">
+            <label>
+              Mensagem opcional{' '}
+              <input
+                value={mensagem}
+                onChange={(evento) => definirMensagem(evento.target.value)}
+                maxLength={500}
+              />
+            </label>
+            <a
+              className="crm-ligacao"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={
+                'https://wa.me/' +
+                telefone +
+                (mensagem.trim() ? '?text=' + encodeURIComponent(mensagem.trim()) : '')
+              }
+            >
+              Conversar no WhatsApp
+            </a>
+          </div>
+        )}
+      </div>
+      <section hidden={aba !== 'Negociações'} className="crm-ficha-secao">
         <h3>Negociações</h3>
         {negociacoes.length ? (
           <ul className="crm-lista">
             {negociacoes.map((negociacao) => (
               <li key={negociacao.id}>
                 <div>
-                  <strong>{negociacao.titulo}</strong>
+                  <button
+                    className="crm-titulo-link"
+                    onClick={() => abrir('funil', { acao: 'buscar', registroId: negociacao.id })}
+                  >
+                    {negociacao.titulo}
+                  </button>
                   <span>
                     {dados.etapas.find((etapa) => etapa.id === negociacao.etapa_id)?.nome}
                   </span>
@@ -136,7 +187,7 @@ export function FichaContato({
           <p>Nenhuma negociação vinculada.</p>
         )}
       </section>
-      <section className="crm-ficha-secao">
+      <section hidden={aba !== 'Visão geral'} className="crm-ficha-secao">
         <h3>Próximos retornos</h3>
         {proximas.length ? (
           <ul className="crm-lista">
@@ -153,14 +204,16 @@ export function FichaContato({
           <p>Nenhum retorno pendente.</p>
         )}
       </section>
-      <HistoricoContato
-        contato={contato}
-        anotacoes={dados.anotacoes}
-        negociacoes={negociacoes}
-        tarefas={tarefas}
-        enviar={enviar}
-        ocupado={ocupado}
-      />
+      <div hidden={aba !== 'Histórico'}>
+        <HistoricoContato
+          contato={contato}
+          anotacoes={dados.anotacoes}
+          negociacoes={negociacoes}
+          tarefas={tarefas}
+          enviar={enviar}
+          ocupado={ocupado}
+        />
+      </div>
     </article>
   );
 }

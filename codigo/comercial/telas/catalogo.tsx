@@ -7,16 +7,20 @@ import { CabecalhoDeSecao, EstadoVazio, FormularioComercial, textoDoCampo } from
 import type { EnviarOperacao } from './controles';
 
 export function Catalogo({
+  buscaInicial,
   dados,
   enviar,
   ocupado,
 }: {
+  buscaInicial?: string;
   dados: DadosComerciais;
   enviar: EnviarOperacao;
   ocupado: boolean;
 }) {
   const [edicao, definirEdicao] = usarEstado<'novo' | Produto>();
-  const [busca, definirBusca] = usarEstado('');
+  const [busca, definirBusca] = usarEstado(
+    dados.produtos.find((item) => item.id === buscaInicial)?.nome ?? '',
+  );
   const [situacao, definirSituacao] = usarEstado('todos');
   const produtos = dados.produtos
     .filter(

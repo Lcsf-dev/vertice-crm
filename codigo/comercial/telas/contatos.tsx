@@ -1,4 +1,6 @@
-import { Plus as Adicionar, Search as Procurar, UserRound as Pessoa } from 'lucide-react';
+import { Avatar } from './navegacao';
+import { tarefasOrdenadas, formatarData } from '../indicadores';
+import { Plus as Adicionar, Search as Procurar, ChevronRight as Ver } from 'lucide-react';
 import { useState as usarEstado } from 'react';
 import { Botao } from '../../componentes/botao';
 import type { Contato, DadosComerciais } from '../modelo';
@@ -30,7 +32,15 @@ export function Contatos({
   const [busca, definirBusca] = usarEstado('');
   const [filtro, definirFiltro] = usarEstado<FiltroContatos>('ativos');
   const [selecionado, definirSelecionado] = usarEstado(atalho?.contatoId);
-  const [formulario, definirFormulario] = usarEstado<'novo' | 'editar' | 'importar'>();
+  const [formulario, definirFormulario] = usarEstado<'novo' | 'editar' | 'importar' | undefined>(
+    atalho?.acao === 'contato' && !atalho.contatoId ? 'novo' : undefined,
+  );
+  // A primeira tarefa pendente de cada pessoa é a próxima ação comercial.
+  const retornos = new Map<string, string>();
+  for (const tarefa of tarefasOrdenadas(dados.tarefas)) {
+    if (!tarefa.concluida_em && !retornos.has(tarefa.contato_id))
+      retornos.set(tarefa.contato_id, tarefa.vencimento_em);
+  }
   const contato = dados.contatos.find((item) => item.id === selecionado);
   const termo = normalizarBusca(busca.trim());
   const lista = dados.contatos
@@ -94,7 +104,9 @@ export function Contatos({
               <input
                 value={busca}
                 onChange={(evento) => definirBusca(evento.target.value)}
-                placeholder="Buscar nome, empresa, e-mail ou telefone"
+                placeholder={
+                  contato ? 'Buscar contato' : 'Buscar nome, empresa, e-mail ou telefone'
+                }
               />
             </label>
             <label className="sr-only" htmlFor="filtro-contatos">
@@ -117,40 +129,57 @@ export function Contatos({
               descricao="Mude os filtros ou cadastre um novo contato."
             />
           ) : (
-            <ul className="crm-lista crm-lista-contatos">
-              {lista.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className="crm-linha-contato"
-                    aria-pressed={item.id === selecionado}
-                    onClick={() => {
-                      definirSelecionado(item.id);
-                      definirFormulario(undefined);
-                    }}
-                  >
-                    <span className="crm-realce" aria-hidden="true">
-                      <Pessoa size={16} />
-                    </span>
-                    <span>
-                      <strong>{item.nome}</strong>
-                      <small>
-                        {item.empresa || item.email || item.origem || 'Sem empresa informada'}
-                      </small>
-                    </span>
-                    <span
-                      className={
-                        item.tipo === 'cliente'
-                          ? 'crm-marcador crm-marcador--ganha'
-                          : 'crm-marcador'
-                      }
-                    >
-                      {item.tipo === 'cliente' ? 'Cliente' : 'Interessado'}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div className="crm-cabecalho-lista" aria-hidden="true">
+                <span>Contato</span>
+                <span>Empresa</span>
+                <span>Situação</span>
+                <span>Próximo retorno</span>
+                <span />
+              </div>
+              <ul className="crm-lista crm-lista-contatos">
+                {lista.map((item) => {
+                  const retorno = retornos.get(item.id);
+                  const atrasado = retorno && new Date(retorno) < new Date();
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        id={'contato-' + item.id}
+                        className="crm-linha-contato"
+                        aria-pressed={item.id === selecionado}
+                        onClick={() => {
+                          definirSelecionado(item.id);
+                          definirFormulario(undefined);
+                        }}
+                      >
+                        <span className="crm-pessoa">
+                          <Avatar nome={item.nome} />
+                          <span>
+                            <strong>{item.nome}</strong>
+                            <small>{item.empresa || item.email || item.origem}</small>
+                          </span>
+                        </span>
+                        <span className="crm-empresa">{item.empresa || '—'}</span>
+                        <span
+                          className={
+                            item.tipo === 'cliente'
+                              ? 'crm-marcador crm-marcador--ganha'
+                              : 'crm-marcador'
+                          }
+                        >
+                          {item.tipo === 'cliente' ? 'Cliente' : 'Interessado'}
+                        </span>
+                        <span className={'crm-data-retorno ' + (atrasado ? 'crm-atrasado' : '')}>
+                          {retorno ? (atrasado ? 'Atrasado · ' : '') + formatarData(retorno) : '—'}
+                        </span>
+                        <Ver size={16} aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
         </section>
         {contato && (
@@ -163,7 +192,13 @@ export function Contatos({
             demonstracao={demonstracao}
             ocupado={ocupado}
             editar={() => definirFormulario('editar')}
-            fechar={() => definirSelecionado(undefined)}
+            fechar={() => {
+              definirSelecionado(undefined);
+              definirFormulario(undefined);
+              requestAnimationFrame(() =>
+                document.getElementById('contato-' + contato.id)?.focus(),
+              );
+            }}
           />
         )}
       </div>

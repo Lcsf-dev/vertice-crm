@@ -25,10 +25,18 @@ A demonstração usa fichas fictícias e guarda os registros no navegador. **Res
 
 1. Em **Contatos**, cadastre **Ana** como interessada.
 2. Abra a ficha de Ana e crie uma negociação chamada **30 camisas**.
-3. No **Funil**, escolha **Orçamento enviado** e salve a etapa.
-4. No cartão da negociação, escolha **Agendar retorno** e salve o compromisso.
+3. No **Funil de vendas**, abra o cartão pelo título ou pelos três pontos, escolha **Orçamento enviado** e salve a etapa. No computador, também é possível arrastar o cartão entre etapas abertas.
+4. Abra novamente o cartão, escolha **Agendar retorno** e salve o compromisso.
 5. Em **Visão geral**, confira o compromisso na agenda comercial.
 6. Volte ao cartão e salve a etapa **Ganha**. Ana passa a **Cliente** na mesma ficha.
+
+### Usar a área comercial
+
+- Em **Visão geral**, o período controla os negócios ganhos e o gráfico de vendas acumuladas pela data de encerramento. A comparação considera os mesmos dias em quantidade, imediatamente antes do intervalo selecionado. O funil, os valores em aberto e os atrasos mostram a situação atual.
+- A **busca global** abre pela lupa ou por Ctrl+K (⌘+K no Mac). Ela pesquisa contatos, negociações, tarefas, catálogo e orçamentos nos dados já carregados.
+- Em **Contatos**, use as abas da ficha para consultar o histórico, escrever anotações e abrir negociações. No celular, **Voltar à lista** preserva a busca e o filtro.
+- Em **Agenda**, alterne entre lista, semana e mês. Selecione uma data para ver os compromissos do dia.
+- Em **Configurações → Aparência**, escolha o tema claro, escuro ou automático. O navegador guarda a preferência de tema e o estado do menu lateral.
 
 ## ✅ Funcionalidades desta versão
 

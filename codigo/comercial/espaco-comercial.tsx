@@ -1,3 +1,5 @@
+import { Aparencia, Avatar, BuscaGlobal, usarPreferencia } from './telas/navegacao';
+import { PanelLeft as Alternar, LogIn as Entrar } from 'lucide-react';
 import { Link as Ligacao, useNavigate as usarNavegacao } from '@tanstack/react-router';
 import {
   CalendarDays as Calendario,
@@ -32,18 +34,22 @@ import { Funil } from './telas/funil';
 import { PainelComercial } from './telas/painel';
 import { Prospeccao } from './telas/prospeccao';
 import './estilos-comerciais.css';
+import './interface.css';
 
 const menu = [
-  { secao: 'painel', rotulo: 'Visão geral', Icone: VisaoGeral },
-  { secao: 'contatos', rotulo: 'Contatos', Icone: Pessoas },
-  { secao: 'prospeccao', rotulo: 'Prospecção', Icone: Alvo },
-  { secao: 'funil', rotulo: 'Funil', Icone: Quadro },
-  { secao: 'agenda', rotulo: 'Agenda', Icone: Calendario },
-  { secao: 'catalogo', rotulo: 'Catálogo', Icone: Caixa },
-  { secao: 'orcamentos', rotulo: 'Orçamentos', Icone: Proposta },
-  { secao: 'relatorios', rotulo: 'Relatórios', Icone: Grafico },
-  { secao: 'configuracoes', rotulo: 'Configurações', Icone: Engrenagem },
+  { grupo: 'Principal', secao: 'painel', rotulo: 'Visão geral', Icone: VisaoGeral },
+  { grupo: 'Principal', secao: 'agenda', rotulo: 'Agenda', Icone: Calendario },
+  { grupo: 'Comercial', secao: 'contatos', rotulo: 'Contatos', Icone: Pessoas },
+  { grupo: 'Comercial', secao: 'prospeccao', rotulo: 'Prospecção', Icone: Alvo },
+  { grupo: 'Comercial', secao: 'funil', rotulo: 'Funil de vendas', Icone: Quadro },
+  { grupo: 'Comercial', secao: 'orcamentos', rotulo: 'Orçamentos', Icone: Proposta },
+  { grupo: 'Gestão', secao: 'catalogo', rotulo: 'Catálogo', Icone: Caixa },
+  { grupo: 'Gestão', secao: 'relatorios', rotulo: 'Relatórios', Icone: Grafico },
+  { grupo: 'Sistema', secao: 'configuracoes', rotulo: 'Configurações', Icone: Engrenagem },
 ] as const;
+
+// O Set mantém a ordem de aparição e evita repetir os títulos dos grupos.
+const gruposDoMenu = [...new Set(menu.map((item) => item.grupo))];
 
 interface PropriedadesEspaco {
   conexao: ConexaoComercial;
@@ -64,6 +70,9 @@ export function EspacoComercial({
   demonstracao = false,
   sair,
 }: PropriedadesEspaco) {
+  const [tema, alterarTema] = usarPreferencia('vertice.tema', 'automatico');
+  const [recolhido, recolher] = usarPreferencia('vertice.menu', 'nao');
+  const [chave, renovar] = usarEstado(0);
   const navegar = usarNavegacao();
   const [dados, definirDados] = usarEstado<DadosComerciais | null>(null);
   const [carregando, definirCarregando] = usarEstado(true);
@@ -94,12 +103,25 @@ export function EspacoComercial({
     };
   }, [conexao]);
 
+  // Uma nova busca na própria seção precisa reabrir a tela com o registro escolhido.
   const abrir: AbrirSecao = (destino, proximaAcao) => {
     definirAtalho(proximaAcao);
+    if (destino === secao) renovar((anterior) => anterior + 1);
     definirMenuAberto(false);
     definirErro('');
     void navegar({ to: endereco, search: { secao: destino } });
   };
+
+  // Leve o foco ao resultado uma única vez para não interromper edições posteriores.
+  usarEfeito(() => {
+    if (
+      !atalho?.registroId ||
+      atalho.acao !== 'buscar' ||
+      (secao !== 'agenda' && secao !== 'orcamentos')
+    )
+      return;
+    document.getElementById(secao + '-' + atalho.registroId)?.focus();
+  }, [secao, atalho]);
 
   async function executar(operacao: () => Promise<ResultadoComercial>, mensagem: string) {
     if (ocupado) return false;
@@ -127,10 +149,18 @@ export function EspacoComercial({
     return executar(() => conexao.salvar(operacao), 'Alteração salva.');
   }
 
+  const pendentes = dados?.tarefas.filter((tarefa) => !tarefa.concluida_em).length ?? 0;
   const rotuloAtual = menu.find((item) => item.secao === secao)?.rotulo;
 
   return (
-    <div className="crm-estrutura">
+    <div
+      className="crm-estrutura"
+      data-tema={tema}
+      data-recolhido={recolhido}
+      onKeyDown={(evento) => {
+        if (evento.key === 'Escape') definirMenuAberto(false);
+      }}
+    >
       <aside
         className={menuAberto ? 'crm-lateral crm-lateral--aberta' : 'crm-lateral'}
         id="menu-comercial"
@@ -139,34 +169,59 @@ export function EspacoComercial({
           <Marca />
         </div>
         <nav aria-label="Navegação comercial">
-          {menu.map(({ secao: destino, rotulo, Icone }) => (
-            <Ligacao
-              key={destino}
-              to={endereco}
-              search={{ secao: destino }}
-              className={secao === destino ? 'crm-menu-atual' : undefined}
-              aria-current={secao === destino ? 'page' : undefined}
-              onClick={() => {
-                definirAtalho(undefined);
-                definirMenuAberto(false);
-                definirErro('');
-              }}
-            >
-              <Icone size={19} aria-hidden="true" /> {rotulo}
-            </Ligacao>
+          {gruposDoMenu.map((grupo) => (
+            <div className="crm-grupo" key={grupo}>
+              <small>{grupo}</small>
+              {menu
+                .filter((item) => item.grupo === grupo)
+                .map(({ secao: destino, rotulo, Icone }) => (
+                  <Ligacao
+                    key={destino}
+                    title={rotulo}
+                    aria-label={rotulo}
+                    to={endereco}
+                    search={{ secao: destino }}
+                    className={secao === destino ? 'crm-menu-atual' : undefined}
+                    aria-current={secao === destino ? 'page' : undefined}
+                    onClick={() => {
+                      if (destino === secao && atalho) renovar((anterior) => anterior + 1);
+                      definirAtalho(undefined);
+                      definirMenuAberto(false);
+                      definirErro('');
+                    }}
+                  >
+                    <Icone size={19} aria-hidden="true" /> <span>{rotulo}</span>
+                    {destino === 'agenda' && pendentes > 0 && (
+                      <b title="Tarefas pendentes">{pendentes}</b>
+                    )}
+                  </Ligacao>
+                ))}
+            </div>
           ))}
         </nav>
         <div className="crm-lateral-rodape">
+          <div className="crm-usuario" title={nome}>
+            <Avatar nome={nome} />
+            <div>
+              {nome}
+              <small>{papel === 'administrador' ? 'Administrador' : 'Comercial'}</small>
+            </div>
+          </div>
           {demonstracao ? (
-            <Ligacao to="/acesso">Acessar minha conta</Ligacao>
+            <Ligacao to="/acesso" title="Acessar minha conta" aria-label="Acessar minha conta">
+              <Entrar size={18} />
+              <span>Acessar minha conta</span>
+            </Ligacao>
           ) : (
             <button
               type="button"
+              aria-label="Sair"
+              title="Sair"
               onClick={async () => {
                 if (sair && !(await sair())) definirErro('Não foi possível encerrar a sessão.');
               }}
             >
-              <Sair size={17} aria-hidden="true" /> Sair
+              <Sair size={17} aria-hidden="true" /> <span>Sair</span>
             </button>
           )}
         </div>
@@ -184,18 +239,27 @@ export function EspacoComercial({
           >
             <IconeMenu size={23} aria-hidden="true" />
           </button>
+          <button
+            className="crm-recolher"
+            title={recolhido === 'sim' ? 'Expandir menu' : 'Recolher menu'}
+            aria-expanded={recolhido !== 'sim'}
+            onClick={() => recolher(recolhido === 'sim' ? 'nao' : 'sim')}
+          >
+            <Alternar size={18} />
+          </button>
           <span className="crm-trajeto">
             <span>Vértice /</span> {rotuloAtual}
           </span>
-          <span className="crm-perfil">{demonstracao ? 'Demonstração' : nome}</span>
+          {dados && <BuscaGlobal dados={dados} abrir={abrir} />}
+          <Avatar nome={nome} />
         </header>
 
-        <main id="conteudo" className="crm-conteudo">
+        <main key={chave} id="conteudo" className="crm-conteudo">
           {demonstracao && (
             <aside className="crm-faixa-demo" aria-label="Modo demonstração">
               <div>
-                <strong>Modo demonstração</strong>
-                <span>Use dados fictícios. As alterações ficam neste navegador.</span>
+                <strong>Demonstração</strong>{' '}
+                <span>Use dados fictícios. Alterações salvas neste navegador.</span>
               </div>
               <button
                 type="button"
@@ -203,7 +267,7 @@ export function EspacoComercial({
                 onClick={() => definirConfirmarRestauracao(true)}
                 disabled={ocupado}
               >
-                <Restaurar size={16} aria-hidden="true" /> Restaurar demonstração
+                <Restaurar size={16} aria-hidden="true" /> Restaurar
               </button>
             </aside>
           )}
@@ -272,7 +336,12 @@ export function EspacoComercial({
             <Agenda dados={dados} enviar={enviar} abrir={abrir} ocupado={ocupado} atalho={atalho} />
           )}
           {dados && secao === 'catalogo' && (
-            <Catalogo dados={dados} enviar={enviar} ocupado={ocupado} />
+            <Catalogo
+              buscaInicial={atalho?.registroId}
+              dados={dados}
+              enviar={enviar}
+              ocupado={ocupado}
+            />
           )}
           {dados && secao === 'orcamentos' && (
             <Orcamentos
@@ -283,16 +352,16 @@ export function EspacoComercial({
               atalho={atalho}
             />
           )}
-          {dados && secao === 'relatorios' && <Relatorios dados={dados} />}
+          {dados && secao === 'relatorios' && <Relatorios dados={dados} atalho={atalho} />}
           {dados && secao === 'configuracoes' && (
-            <Configuracoes dados={dados} papel={papel} enviar={enviar} ocupado={ocupado} />
+            <>
+              <Configuracoes dados={dados} papel={papel} enviar={enviar} ocupado={ocupado} />
+              <Aparencia tema={tema} alterar={alterarTema} />
+            </>
           )}
           {dados && secao === 'configuracoes' && papel === 'administrador' && !demonstracao && (
             <Equipe />
           )}
-          <span className="crm-papel">
-            {papel === 'administrador' ? 'Administrador' : 'Comercial'}
-          </span>
         </main>
       </div>
     </div>

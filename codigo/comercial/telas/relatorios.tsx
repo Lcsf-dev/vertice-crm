@@ -1,3 +1,4 @@
+import type { AtalhoComercial } from '../navegacao';
 import { useState as usarEstado } from 'react';
 import { dataParaFormulario, formatarData, formatarValor } from '../indicadores';
 import type { DadosComerciais } from '../modelo';
@@ -6,12 +7,23 @@ import { CabecalhoDeSecao, EstadoVazio } from './controles';
 
 const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
 
-export function Relatorios({ dados }: { dados: DadosComerciais }) {
+export function Relatorios({
+  dados,
+  atalho,
+}: {
+  dados: DadosComerciais;
+  atalho?: AtalhoComercial;
+}) {
   const [inicio, definirInicio] = usarEstado(() => {
     const hoje = new Date();
-    return dataParaFormulario(new Date(hoje.getFullYear(), hoje.getMonth(), 1)).slice(0, 10);
+    return (
+      atalho?.inicio ??
+      dataParaFormulario(new Date(hoje.getFullYear(), hoje.getMonth(), 1)).slice(0, 10)
+    );
   });
-  const [fim, definirFim] = usarEstado(() => dataParaFormulario(new Date()).slice(0, 10));
+  const [fim, definirFim] = usarEstado(
+    () => atalho?.fim ?? dataParaFormulario(new Date()).slice(0, 10),
+  );
   const invalido = Boolean(inicio && fim && inicio > fim);
   const resumo = invalido ? null : calcularRelatorio(dados, inicio, fim);
   const valores = resumo && [

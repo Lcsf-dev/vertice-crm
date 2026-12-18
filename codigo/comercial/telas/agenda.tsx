@@ -1,3 +1,11 @@
+import { Calendario } from './calendario';
+import type { ModoAgenda } from './calendario';
+import {
+  Phone as Ligacao,
+  CalendarDays as Compromisso,
+  RotateCcw as Retorno,
+  Check as Concluir,
+} from 'lucide-react';
 import { Plus as Adicionar } from 'lucide-react';
 import { useState as usarEstado } from 'react';
 import { Botao } from '../../componentes/botao';
@@ -14,10 +22,11 @@ import { CabecalhoDeSecao, EstadoVazio, FormularioComercial, textoDoCampo } from
 import type { EnviarOperacao } from './controles';
 
 const tipos = { retorno: 'Retorno', ligacao: 'Ligação', compromisso: 'Compromisso' };
+const icones = { ligacao: Ligacao, compromisso: Compromisso, retorno: Retorno };
 const grupos = [
+  { chave: 'atrasadas', titulo: 'Atrasados' },
   { chave: 'hoje', titulo: 'Hoje' },
   { chave: 'proximas', titulo: 'Próximos' },
-  { chave: 'atrasadas', titulo: 'Atrasados' },
   { chave: 'concluidas', titulo: 'Concluídos' },
 ] as const;
 
@@ -37,7 +46,22 @@ export function Agenda({
   const [formulario, definirFormulario] = usarEstado<'novo' | Tarefa | undefined>(
     atalho?.acao === 'tarefa' ? 'novo' : undefined,
   );
+  const [modo, alterarModo] = usarEstado<ModoAgenda>('Lista');
+  const [dia, escolherDia] = usarEstado(new Date());
   const agora = new Date();
+  const exibidos =
+    modo === 'Lista'
+      ? grupos
+      : [
+          {
+            chave: 'dia',
+            titulo: dia.toLocaleDateString('pt-BR', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            }),
+          },
+        ];
   return (
     <>
       <CabecalhoDeSecao
@@ -52,6 +76,7 @@ export function Agenda({
       {formulario && (
         <EditarTarefa
           key={formulario === 'novo' ? 'nova' : formulario.id}
+          diaInicial={modo === 'Lista' ? undefined : dia}
           tarefa={formulario === 'novo' ? undefined : formulario}
           dados={dados}
           atalho={atalho}
@@ -65,10 +90,24 @@ export function Agenda({
           ocupado={ocupado}
         />
       )}
-      <div className="crm-agenda-grade">
-        {grupos.map(({ chave, titulo }) => {
+      <div className="crm-abas">
+        {(['Lista', 'Semana', 'Mês'] as const).map((opcao) => (
+          <button key={opcao} aria-pressed={modo === opcao} onClick={() => alterarModo(opcao)}>
+            {opcao}
+          </button>
+        ))}
+      </div>
+      {modo !== 'Lista' && (
+        <Calendario modo={modo} dia={dia} escolher={escolherDia} tarefas={dados.tarefas} />
+      )}
+      <div className={modo === 'Lista' ? 'crm-agenda-grade' : ''}>
+        {exibidos.map(({ chave, titulo }) => {
           const tarefas = tarefasOrdenadas(
-            dados.tarefas.filter((tarefa) => classificarTarefa(tarefa, agora) === chave),
+            dados.tarefas.filter((tarefa) =>
+              chave === 'dia'
+                ? new Date(tarefa.vencimento_em).toDateString() === dia.toDateString()
+                : classificarTarefa(tarefa, agora) === chave,
+            ),
           );
           return (
             <section className="crm-caixa" key={chave} aria-label={titulo}>
@@ -86,54 +125,70 @@ export function Agenda({
               </div>
               {tarefas.length ? (
                 <ul className="crm-lista crm-lista-tarefas">
-                  {tarefas.map((tarefa) => (
-                    <li key={tarefa.id}>
-                      <div>
-                        <strong>{tarefa.titulo}</strong>
-                        <span>
-                          {tipos[tarefa.tipo]} · {formatarData(tarefa.vencimento_em)}
-                        </span>
-                        <button
-                          type="button"
-                          className="crm-ligacao"
-                          onClick={() =>
-                            abrir('contatos', { acao: 'contato', contatoId: tarefa.contato_id })
-                          }
-                        >
-                          {dados.contatos.find((contato) => contato.id === tarefa.contato_id)?.nome}
-                        </button>
-                        {tarefa.negociacao_id && (
+                  {tarefas.map((tarefa) => {
+                    const Icone = icones[tarefa.tipo];
+                    const estado = classificarTarefa(tarefa, agora);
+                    return (
+                      <li key={tarefa.id} tabIndex={-1} id={'agenda-' + tarefa.id}>
+                        <div>
+                          <strong>
+                            <Icone size={15} /> {tarefa.titulo}
+                          </strong>
                           <span>
-                            {
-                              dados.negociacoes.find(
-                                (negociacao) => negociacao.id === tarefa.negociacao_id,
-                              )?.titulo
-                            }
+                            <b className={estado === 'atrasadas' ? 'crm-atrasado' : ''}>
+                              {formatarData(tarefa.vencimento_em)}
+                            </b>{' '}
+                            · {tipos[tarefa.tipo]}
+                            {modo !== 'Lista' && estado === 'concluidas' ? ' · Concluída' : ''}
+                            {modo !== 'Lista' && estado === 'atrasadas' ? ' · Atrasada' : ''}
                           </span>
-                        )}
-                      </div>
-                      {!tarefa.concluida_em && (
-                        <div className="crm-acoes">
                           <button
                             type="button"
-                            className="crm-botao-secundario"
-                            disabled={ocupado}
-                            onClick={() => definirFormulario(tarefa)}
+                            className="crm-ligacao"
+                            onClick={() =>
+                              abrir('contatos', { acao: 'contato', contatoId: tarefa.contato_id })
+                            }
                           >
-                            Reagendar
+                            {
+                              dados.contatos.find((contato) => contato.id === tarefa.contato_id)
+                                ?.nome
+                            }
                           </button>
-                          <button
-                            type="button"
-                            className="crm-botao-secundario"
-                            disabled={ocupado}
-                            onClick={() => void enviar({ acao: 'concluir_tarefa', id: tarefa.id })}
-                          >
-                            Concluir
-                          </button>
+                          {tarefa.negociacao_id && (
+                            <span>
+                              {
+                                dados.negociacoes.find(
+                                  (negociacao) => negociacao.id === tarefa.negociacao_id,
+                                )?.titulo
+                              }
+                            </span>
+                          )}
                         </div>
-                      )}
-                    </li>
-                  ))}
+                        {!tarefa.concluida_em && (
+                          <div className="crm-acoes">
+                            <button
+                              type="button"
+                              className="crm-botao-secundario"
+                              disabled={ocupado}
+                              onClick={() => definirFormulario(tarefa)}
+                            >
+                              Reagendar
+                            </button>
+                            <button
+                              type="button"
+                              className="crm-botao-secundario"
+                              disabled={ocupado}
+                              onClick={() =>
+                                void enviar({ acao: 'concluir_tarefa', id: tarefa.id })
+                              }
+                            >
+                              <Concluir size={15} /> Concluir
+                            </button>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <EstadoVazio titulo="Nenhuma tarefa neste grupo." />
@@ -147,6 +202,7 @@ export function Agenda({
 }
 
 function EditarTarefa({
+  diaInicial,
   tarefa,
   dados,
   atalho,
@@ -155,6 +211,7 @@ function EditarTarefa({
   fechar,
   abrir,
 }: {
+  diaInicial?: Date;
   tarefa?: Tarefa;
   dados: DadosComerciais;
   atalho?: AtalhoComercial;
@@ -172,6 +229,10 @@ function EditarTarefa({
   const vencimento = tarefa
     ? new Date(tarefa.vencimento_em)
     : new Date(Date.now() + 60 * 60 * 1000);
+  if (!tarefa && diaInicial && diaInicial.toDateString() !== new Date().toDateString()) {
+    vencimento.setFullYear(diaInicial.getFullYear(), diaInicial.getMonth(), diaInicial.getDate());
+    vencimento.setHours(9, 0, 0, 0);
+  }
   if (!tarefa && !contatos.length)
     return (
       <div className="crm-caixa">

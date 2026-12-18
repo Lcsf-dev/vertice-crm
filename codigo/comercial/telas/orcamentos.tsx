@@ -106,7 +106,12 @@ export function Orcamentos({
         {orcamentos.map((orcamento) => {
           const negociacao = dados.negociacoes.find((item) => item.id === orcamento.negociacao_id);
           return (
-            <article className="crm-caixa crm-proposta" key={orcamento.id}>
+            <article
+              id={'orcamentos-' + orcamento.id}
+              tabIndex={-1}
+              className="crm-caixa crm-proposta"
+              key={orcamento.id}
+            >
               <div className="crm-caixa-cabecalho">
                 <h2>{negociacao?.titulo ?? 'Orçamento'}</h2>
                 <span className="crm-marcador">{situacoes[orcamento.situacao]}</span>
